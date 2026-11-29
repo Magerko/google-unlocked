@@ -42,9 +42,26 @@ After a Firefox restart the temporary add-on has to be loaded again. For a perma
 Ready packages can be downloaded without building from the [Releases](https://github.com/Stintik-123/google-unlocked/releases) page:
 
 - `google-unlocked-<version>.xpi` — Firefox, installed as a permanent add-on;
-- `google-unlocked-<version>-chrome.zip` — Chrome / Edge, unpacked and loaded unpacked.
+- `google-unlocked-<version>-chrome.zip` — Chrome / Edge, unpacked and loaded unpacked;
+- `SHA256SUMS.txt` — SHA-256 checksums of all files for integrity verification.
 
-If you prefer to build the packages yourself, `npm run build:artifacts` creates the same two files in `dist/`.
+The archives are built automatically: when a `v*` tag is pushed, the [`.github/workflows/release.yml`](.github/workflows/release.yml) workflow runs the tests, packs the `.xpi` and `.zip` straight from the tag's code and publishes them to Releases together with the checksums. The archive is therefore guaranteed to contain exactly what is in the repository at that tag — you can verify it by running the same `npm run build:artifacts` command on the same commit and comparing the sums in `SHA256SUMS.txt`.
+
+### 2.2. Signing the .xpi for regular Firefox (Self-distributed)
+
+An unsigned `.xpi` only installs in Nightly / Developer Edition with signature checks disabled. To make the extension work in regular stable Firefox without turning off protection, you can sign the file for free on Mozilla Add-ons in the Self-distributed mode — the add-on is not published in the public catalog.
+
+1. Register on [addons.mozilla.org](https://addons.mozilla.org/) and get API keys: [AMO API Keys](https://addons.mozilla.org/developers/addon/api/key/).
+2. Build the `.xpi`: `npm ci && npm run build:artifacts`.
+3. Sign it:
+
+   ```powershell
+   npx web-ext sign --source-dir dist/firefox --channel unlisted --api-key YOUR_ISSUER --api-secret YOUR_SECRET --artifacts-dir dist/signed
+   ```
+
+4. The signed file appears in `dist/signed/` and installs into regular Firefox via `about:addons` without changing any settings.
+
+The `--channel unlisted` flag means self-distribution (Self-distributed), not listing in the AMO catalog. The `google-unlocked@local` ID is preserved, so the local captcha handler keeps working.
 
 To install the `.xpi` in Nightly as a permanent extension:
 
@@ -182,6 +199,21 @@ The script rebuilds `src/trusted-sites.json`. The dates of the last edits of the
 A [Lumen researcher token](https://lumendatabase.org/pages/researchers#key) can be pasted into the settings. In this mode the extension queries the API directly and can show the full URLs. If the token is rejected, the normal loading through the tab is used.
 
 The token is stored locally in the browser settings and is only sent to Lumen. Do not put it into the project files.
+
+## Permissions and security
+
+The extension only talks to Google search results and the Lumen database, sends nothing to third-party servers and collects no statistics. What `manifest.json` asks for and why:
+
+| Permission / access | Purpose |
+| --- | --- |
+| `storage` | Stores settings and data locally in the browser: language, Lumen token, custom trusted-site lists, notice cache. |
+| `scripting` | Targeted `executeScript` on Lumen pages to read the page title and complaint links. |
+| `nativeMessaging` | Communication with the local Python captcha handler from section 3. The models and recognition run on your machine, nothing goes to the network. |
+| `https://lumendatabase.org/*` | Requests to the Lumen database: searching notices and fetching links. |
+| `https://www.google.com/recaptcha/*`, `https://www.recaptcha.net/recaptcha/*` | Captcha pages only, for automatic solving. |
+| `content_scripts` | Registered only on `*://www.google.<domain>/search*` (the domain list lives in `src/google-domains.json`). The extension's code never runs on any other site. |
+
+All DOM output is built with `createElement` / `textContent` / `setAttribute`, with no `innerHTML` or `document.write`, so data from Lumen or the rating base cannot inject markup into the page. No remote code is loaded: everything that executes lives in the repository and goes into the archive at build time.
 
 ## Limitations
 

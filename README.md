@@ -42,9 +42,26 @@ npm run build
 Готовые пакеты можно скачать без сборки на странице [Releases](https://github.com/Stintik-123/google-unlocked/releases):
 
 - `google-unlocked-<версия>.xpi` — Firefox, ставится как постоянное дополнение;
-- `google-unlocked-<версия>-chrome.zip` — Chrome / Edge, распаковывается и загружается распакованным.
+- `google-unlocked-<версия>-chrome.zip` — Chrome / Edge, распаковывается и загружается распакованным;
+- `SHA256SUMS.txt` — суммы SHA-256 всех файлов для проверки целостности.
 
-Если нужно собрать пакеты самостоятельно, команда `npm run build:artifacts` создаёт те же два файла в `dist/`.
+Архивы собираются автоматически: при пуше тега `v*` workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) прогоняет тесты, собирает `.xpi` и `.zip` прямо из кода тега и публикует их в Releases вместе с суммами. Так внутри архива гарантированно ровно то, что лежит в репозитории на этом теге, — это можно проверить, собрав пакеты той же командой `npm run build:artifacts` из того же коммита и сравнив суммы в `SHA256SUMS.txt`.
+
+### 2.2. Подпись .xpi для обычного Firefox (Self-distributed)
+
+Неподписанный `.xpi` ставится только в Nightly / Developer Edition с отключённой проверкой подписей. Чтобы расширение работало в обычном стабильном Firefox без отключения защиты, файл можно бесплатно подписать в Mozilla Add-ons в режиме Self-distributed — дополнение при этом не публикуется в общем каталоге.
+
+1. Зарегистрируйтесь на [addons.mozilla.org](https://addons.mozilla.org/) и получите API-ключи: [AMO API Keys](https://addons.mozilla.org/developers/addon/api/key/).
+2. Соберите `.xpi`: `npm ci && npm run build:artifacts`.
+3. Подпишите его:
+
+   ```powershell
+   npx web-ext sign --source-dir dist/firefox --channel unlisted --api-key ВАШ_ISSUER --api-secret ВАШ_SECRET --artifacts-dir dist/signed
+   ```
+
+4. Готовый подписанный файл появится в `dist/signed/` и ставится в обычный Firefox через `about:addons` без изменения настроек.
+
+Ключ `--channel unlisted` означает самостоятельное распространение (Self-distributed), а не публикацию в каталоге AMO. ID `google-unlocked@local` сохраняется, поэтому локальный обработчик капчи продолжает работать.
 
 Чтобы поставить `.xpi` в Nightly как постоянное расширение:
 
@@ -182,6 +199,21 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\native\install.ps1 -Py
 [Исследовательский токен Lumen](https://lumendatabase.org/pages/researchers#key) можно вставить в настройках. В этом режиме расширение запрашивает API напрямую и может показывать полные URL. Если токен отклонён, используется обычная загрузка через вкладку.
 
 Токен хранится локально в настройках браузера и передаётся только Lumen. Не добавляйте его в файлы проекта.
+
+## Разрешения и безопасность
+
+Расширение работает только с выдачей Google и базой Lumen, ничего не отправляет на сторонние серверы и не собирает статистику. Что просит `manifest.json` и зачем:
+
+| Разрешение / доступ | Зачем |
+| --- | --- |
+| `storage` | Хранит настройки и данные локально в браузере: язык, токен Lumen, пользовательские списки доверенных доменов, кэш жалоб. |
+| `scripting` | Точечные `executeScript` на страницах Lumen, чтобы прочитать заголовок страницы и ссылки жалобы. |
+| `nativeMessaging` | Связь с локальным Python-обработчиком капчи из раздела 3. Модели и распознавание работают на вашей машине, в сеть ничего не уходит. |
+| `https://lumendatabase.org/*` | Запросы к базе Lumen: поиск жалоб и выгрузка ссылок. |
+| `https://www.google.com/recaptcha/*`, `https://www.recaptcha.net/recaptcha/*` | Только страницы капчи для её автоматического решения. |
+| `content_scripts` | Регистрируются только на `*://www.google.<домен>/search*` (список доменов — в `src/google-domains.json`). На любых других сайтах код расширения не запускается. |
+
+Весь вывод в DOM построен через `createElement` / `textContent` / `setAttribute`, без `innerHTML` и `document.write`, поэтому данные из Lumen или из базы рейтингов не могут внедрить разметку в страницу. Удалённый код не загружается: всё, что исполняется, лежит в репозитории и попадает в архив при сборке.
 
 ## Ограничения
 
