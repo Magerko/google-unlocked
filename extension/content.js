@@ -27,13 +27,29 @@
     if (msg && msg.type === 'lumenReady') document.dispatchEvent(new CustomEvent('google-unlocked:retry'));
   });
 
-  globalThis.GoogleUnlocked.run({
-    document,
-    location,
-    fetchNotice,
-    storage,
-    gateMode: 'tab',
-    openWindow: openLumen,
-    onGate: openLumen,
+  // The base list is inlined into core.js at build time; the user list lives in storage.
+  async function loadTrust() {
+    const o = await api.storage.local.get(['userTrusted', 'userUntrusted', 'hideUntrusted']);
+    return {
+      trust: {
+        base: globalThis.GoogleUnlocked.TRUSTED_BASE,
+        user: { trusted: o.userTrusted || [], untrusted: o.userUntrusted || [] },
+      },
+      hideUntrusted: o.hideUntrusted === true,
+    };
+  }
+
+  loadTrust().then(({ trust, hideUntrusted }) => {
+    globalThis.GoogleUnlocked.run({
+      document,
+      location,
+      fetchNotice,
+      storage,
+      gateMode: 'tab',
+      openWindow: openLumen,
+      onGate: openLumen,
+      trust,
+      hideUntrusted,
+    });
   });
 })();

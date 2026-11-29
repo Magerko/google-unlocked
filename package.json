@@ -5,6 +5,7 @@
   "type": "commonjs",
   "scripts": {
     "build": "node build.mjs",
+    "build:xpi": "node build.mjs && node build-xpi.mjs",
     "test": "node --test test/*.test.js"
   },
   "devDependencies": {

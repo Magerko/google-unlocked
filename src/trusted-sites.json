@@ -1,0 +1,12 @@
+{
+  "_comment": "Base list of sites known to the project. 'trusted' means the domain itself is not a risk; 'untrusted' means it was reported as unsafe. The build inlines this file into core.js. Users can extend or override it in the extension settings.",
+  "trusted": [
+    "archive.org",
+    "openlibrary.org",
+    "github.com",
+    "gitlab.com",
+    "wikimedia.org",
+    "wikipedia.org"
+  ],
+  "untrusted": []
+}

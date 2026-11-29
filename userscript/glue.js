@@ -19,4 +19,19 @@ const storage = {
   },
 };
 
-globalThis.GoogleUnlocked.run({ document, location, fetchNotice, storage });
+// The base list is inlined into core.js at build time; users can add their own lists.
+async function loadTrust() {
+  const trusted = (await storage.get('userTrusted')) || [];
+  const untrusted = (await storage.get('userUntrusted')) || [];
+  return {
+    trust: {
+      base: globalThis.GoogleUnlocked.TRUSTED_BASE,
+      user: { trusted, untrusted },
+    },
+    hideUntrusted: (await storage.get('hideUntrusted')) === true,
+  };
+}
+
+loadTrust().then(({ trust, hideUntrusted }) => {
+  globalThis.GoogleUnlocked.run({ document, location, fetchNotice, storage, trust, hideUntrusted });
+});

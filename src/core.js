@@ -2,6 +2,8 @@
   'use strict';
 
   const BLOCK_ID = 'google-unlocked-block';
+  // Base list of trusted/untrusted domains. The build replaces this object with the contents of src/trusted-sites.json.
+  const TRUSTED_BASE = { trusted: [], untrusted: [] }; // __TRUSTED_BASE__
   const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
   const CACHE_PREFIX = 'gu:notice:';
   const COLLAPSED_LIMIT = 30;
@@ -30,6 +32,8 @@
       retry: 'Повторить',
       showAll: (n) => `Показать все (${n})`,
       showLess: 'Свернуть',
+      trusted: 'доверенный',
+      untrusted: 'недоверенный',
     },
     uk: {
       title: 'Сайти, видалені з видачі за скаргами DMCA',
@@ -50,6 +54,8 @@
       retry: 'Повторити',
       showAll: (n) => `Показати всі (${n})`,
       showLess: 'Згорнути',
+      trusted: 'довірений',
+      untrusted: 'недовірений',
     },
     en: {
       title: 'Sites removed from results by DMCA complaints',
@@ -70,6 +76,8 @@
       retry: 'Retry',
       showAll: (n) => `Show all (${n})`,
       showLess: 'Show less',
+      trusted: 'trusted',
+      untrusted: 'untrusted',
     },
   };
 
@@ -218,6 +226,34 @@
     return domain.replace(/^\*\./, '');
   }
 
+  function normalizeDomain(domain) {
+    return String(domain || '').trim().toLowerCase().replace(/^\*\./, '').replace(/\.+$/, '');
+  }
+
+  // A list entry matches the domain itself and any of its subdomains.
+  function matchesList(domain, list) {
+    const d = normalizeDomain(domain);
+    if (!d) return false;
+    for (const raw of list || []) {
+      const entry = normalizeDomain(raw);
+      if (!entry) continue;
+      if (d === entry || d.endsWith('.' + entry)) return true;
+    }
+    return false;
+  }
+
+  // User entries win over the base list, so a user can override any built-in mark.
+  function trustStatus(domain, trust) {
+    const t = trust || {};
+    const user = t.user || {};
+    const base = t.base || {};
+    if (matchesList(domain, user.untrusted)) return 'untrusted';
+    if (matchesList(domain, user.trusted)) return 'trusted';
+    if (matchesList(domain, base.untrusted)) return 'untrusted';
+    if (matchesList(domain, base.trusted)) return 'trusted';
+    return 'unknown';
+  }
+
   function buildSiteSearchUrl(loc, domain) {
     const base = new URL(loc.href);
     const q = base.searchParams.get('q') || '';
@@ -355,10 +391,13 @@
       }
 
       const rows = aggregate(ids.map((id) => results.get(id)).filter(Boolean));
+      const trust = opts.trust || {};
+      const hideUntrusted = opts.hideUntrusted === true;
       if (!rows.length && status === 'done') {
         block.appendChild(el(doc, 'div', { style: MUTED, text: t.empty }));
       }
-      const shown = expanded ? rows : rows.slice(0, COLLAPSED_LIMIT);
+      const visible = hideUntrusted ? rows.filter((r) => trustStatus(r.domain, trust) !== 'untrusted') : rows;
+      const shown = expanded ? visible : visible.slice(0, COLLAPSED_LIMIT);
       const list = el(doc, 'ul', { style: 'list-style:none;margin:0;padding:0;' });
       for (const row of shown) {
         const li = el(doc, 'li', { style: 'display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:2px 0;' });
@@ -366,6 +405,13 @@
         const a = el(doc, 'a', { href, target: '_blank', rel: 'noopener noreferrer', style: 'color:inherit;font-weight:600;text-decoration:underline;', text: row.domain });
         if (row.descriptions.length) a.setAttribute('title', row.descriptions.slice(0, 10).join('\n'));
         li.appendChild(a);
+        const mark = trustStatus(row.domain, trust);
+        if (mark !== 'unknown') {
+          li.appendChild(el(doc, 'span', {
+            style: MUTED + 'font-size:12px;border:1px solid color-mix(in srgb, currentColor 25%, transparent);border-radius:4px;padding:0 5px;',
+            text: mark === 'trusted' ? t.trusted : t.untrusted,
+          }));
+        }
         if (row.urls.length) {
           const toggle = button(t.urls(row.count), () => {
             if (openDomains.has(row.domain)) openDomains.delete(row.domain);
@@ -392,8 +438,8 @@
         list.appendChild(li);
       }
       block.appendChild(list);
-      if (rows.length > COLLAPSED_LIMIT) {
-        block.appendChild(button(expanded ? t.showLess : t.showAll(rows.length), () => {
+      if (visible.length > COLLAPSED_LIMIT) {
+        block.appendChild(button(expanded ? t.showLess : t.showAll(visible.length), () => {
           expanded = !expanded;
           render();
         }));
@@ -572,7 +618,7 @@
     };
   }
 
-  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, detectGate, parseNotice, aggregate, buildSiteSearchUrl, run, strings, BLOCK_ID };
+  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, detectGate, parseNotice, aggregate, buildSiteSearchUrl, run, strings, trustStatus, matchesList, normalizeDomain, TRUSTED_BASE, BLOCK_ID };
   globalThis.GoogleUnlocked = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
