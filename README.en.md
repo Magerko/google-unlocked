@@ -25,8 +25,8 @@ All files are on the [Releases](https://github.com/Magerko/google-unlocked/relea
 | Browser | File | How to install |
 | --- | --- | --- |
 | Chrome, Edge | `google-unlocked-<version>-chrome.zip` | Unpack the archive into a permanent folder. Open `chrome://extensions` (`edge://extensions` in Edge), turn on **Developer mode**, click **Load unpacked** and select the folder. There is no `.crx` because Chrome on Windows does not install a `.crx` that does not come from the store. |
-| Firefox Nightly, Developer Edition | `google-unlocked-<version>.xpi` | Set `xpinstall.signatures.required` to `false` in `about:config`, then `about:addons` → gear icon → **Install Add-on From File…** → select the `.xpi`. |
-| Regular Firefox | `google-unlocked-<version>.xpi` | Temporary install only for now: rename the `.xpi` to `.zip` and unpack it, open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `manifest.json` from the unpacked folder. The add-on is gone after Firefox restarts. A permanent install will be possible once Mozilla has signed it. |
+| Firefox 128+ | `google-unlocked-<version>-firefox-signed.xpi` | Signed by Mozilla, no `about:config` changes needed. `about:addons` → gear icon → **Install Add-on From File…** → select the `.xpi`. If you had 2.4.0 or older, remove it first: 2.4.1 has a different ID and settings do not carry over. For automatic captcha solving update the project and run `native/install.ps1` again. |
+| Firefox Nightly, Developer Edition | `google-unlocked-<version>.xpi` | Unsigned build for those who want to check it themselves: `xpinstall.signatures.required` = `false` in `about:config`. The signed file is usually easier. |
 | Tampermonkey, Violentmonkey | `google-unlocked.user.js` | Open the file in the manager and confirm the install. This is a reduced version without automatic captcha solving. |
 
 **A Lumen token is NOT needed.** The extension works without it.
@@ -275,7 +275,7 @@ All DOM output is built with `createElement` / `textContent` / `setAttribute`, w
 | No block in Google | The results must contain links to Lumen complaints. Reload the page after loading the extension. |
 | The captcha is not solved | Check the automatic solving checkbox and the last status in the settings. Solve it by hand if needed. |
 | A Lumen limit message | Wait for the time shown; reloading does not lift the limit. |
-| Firefox lost the extension after a restart | Load `dist/firefox/manifest.json` as a temporary add-on again. |
+| Firefox lost the extension after a restart | A temporary add-on is always lost. Install the signed `.xpi` from the Releases page. |
 
 For Firefox errors open `about:debugging` → Google Unlocked → **"Inspect"** → **"Console"**. In Chrome / Edge open the extensions page and the console of the Google Unlocked service worker.
 
