@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build xpi and chrome zip
+        run: npm run build:artifacts
+
+      - name: Generate SHA-256 checksums
+        run: |
+          cd dist
+          sha256sum google-unlocked-*.xpi google-unlocked-*-chrome.zip google-unlocked.user.js > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/google-unlocked-*.xpi \
+            dist/google-unlocked-*-chrome.zip \
+            dist/google-unlocked.user.js \
+            dist/SHA256SUMS.txt \
+            --title "Google Unlocked ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --verify-tag
