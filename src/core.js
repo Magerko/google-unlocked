@@ -3,7 +3,7 @@
 
   const BLOCK_ID = 'google-unlocked-block';
   // Base rating of sites. The build replaces this object with the contents of src/trusted-sites.json.
-  const TRUSTED_BASE = /* __TRUSTED_BASE__ */ { trusted: [], disputed: [], malware: [] };
+  const TRUSTED_BASE = /* __TRUSTED_BASE__ */ { sources: {}, brands: [], trusted: [], disputed: [], malware: [] };
   const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
   const CACHE_PREFIX = 'gu:notice:';
   const COLLAPSED_LIMIT = 30;
@@ -36,6 +36,8 @@
       unverified: 'непроверенный',
       disputed: 'спорный',
       malware: 'малварь',
+      source: 'Источник',
+      noSource: 'источник не указан',
     },
     uk: {
       title: 'Сайти, видалені з видачі за скаргами DMCA',
@@ -60,6 +62,8 @@
       unverified: 'неперевірений',
       disputed: 'спірний',
       malware: 'малвар',
+      source: 'Джерело',
+      noSource: 'джерело не вказано',
     },
     en: {
       title: 'Sites removed from results by DMCA complaints',
@@ -84,6 +88,8 @@
       unverified: 'unverified',
       disputed: 'disputed',
       malware: 'malware',
+      source: 'Source',
+      noSource: 'no source given',
     },
   };
 
@@ -240,29 +246,67 @@
     return String(domain || '').trim().toLowerCase().replace(/^\*\./, '').replace(/\.+$/, '');
   }
 
+  // A list entry is either a plain domain string (user lists) or an object
+  // { domain, source, reason, note } taken from the community base list.
+  function entryDomain(entry) {
+    if (entry && typeof entry === 'object') return normalizeDomain(entry.domain);
+    return normalizeDomain(entry);
+  }
+
   // A list entry matches the domain itself and any of its subdomains.
   function matchesList(domain, list) {
     const d = normalizeDomain(domain);
     if (!d) return false;
     for (const raw of list || []) {
-      const entry = normalizeDomain(raw);
+      const entry = entryDomain(raw);
       if (!entry) continue;
       if (d === entry || d.endsWith('.' + entry)) return true;
     }
     return false;
   }
 
-  // User entries win over the base list, so a user can override any built-in mark.
-  // Inside one source the more dangerous mark wins.
-  function trustStatus(domain, trust) {
+  // The entry that decided the rating, so the badge can show where it came from.
+  function trustEntry(domain, trust) {
     const t = trust || {};
     const sources = [t.user || {}, t.base || {}];
     for (const src of sources) {
-      if (matchesList(domain, src.malware)) return 'malware';
-      if (matchesList(domain, src.disputed)) return 'disputed';
-      if (matchesList(domain, src.trusted)) return 'trusted';
+      for (const level of ['malware', 'disputed', 'trusted']) {
+        for (const raw of src[level] || []) {
+          const entry = entryDomain(raw);
+          if (!entry) continue;
+          const d = normalizeDomain(domain);
+          if (d === entry || d.endsWith('.' + entry)) {
+            return { level, entry: raw && typeof raw === 'object' ? raw : { domain: entry } };
+          }
+        }
+      }
     }
-    return 'unverified';
+    return null;
+  }
+
+  // User entries win over the base list, so a user can override any built-in mark.
+  // Inside one source the more dangerous mark wins.
+  function trustStatus(domain, trust) {
+    const found = trustEntry(domain, trust);
+    return found ? found.level : 'unverified';
+  }
+
+  // Where the verdict comes from: source title, date and reason.
+  function trustSource(domain, trust) {
+    const found = trustEntry(domain, trust);
+    if (!found) return null;
+    const entry = found.entry;
+    const src = (trust && trust.base && trust.base.sources) || {};
+    const meta = entry.source ? src[entry.source] : null;
+    return {
+      level: found.level,
+      source: entry.source || null,
+      title: meta ? meta.title : null,
+      url: meta ? meta.url : null,
+      date: meta ? meta.date : null,
+      reason: entry.reason || null,
+      note: entry.note || null,
+    };
   }
 
   function buildSiteSearchUrl(loc, domain) {
@@ -432,6 +476,15 @@
           style: 'font-size:12px;border:1px solid ' + TRUST_COLORS[mark].border + ';color:' + TRUST_COLORS[mark].color + ';border-radius:4px;padding:0 5px;',
           text: t[mark],
         });
+        // The badge shows where the verdict comes from: source, its date and the reason.
+        const info = trustSource(row.domain, trust);
+        if (info) {
+          const parts = [];
+          if (info.title) parts.push(info.title + (info.date ? ' (' + info.date + ')' : ''));
+          if (info.reason) parts.push(info.reason);
+          if (info.note) parts.push(info.note);
+          badge.setAttribute('title', parts.join(' — ') || t.noSource);
+        }
         li.appendChild(badge);
         if (row.urls.length) {
           const toggle = button(t.urls(row.count), () => {
@@ -639,7 +692,7 @@
     };
   }
 
-  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, detectGate, parseNotice, aggregate, buildSiteSearchUrl, run, strings, trustStatus, matchesList, normalizeDomain, TRUSTED_BASE, TRUST_LEVELS, BLOCK_ID };
+  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, detectGate, parseNotice, aggregate, buildSiteSearchUrl, run, strings, trustStatus, trustSource, matchesList, normalizeDomain, TRUSTED_BASE, TRUST_LEVELS, BLOCK_ID };
   globalThis.GoogleUnlocked = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

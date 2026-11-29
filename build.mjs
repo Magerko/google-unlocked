@@ -10,14 +10,17 @@ const tlds = JSON.parse(read('src/google-domains.json'));
 const matches = tlds.map((t) => `*://www.google.${t}/search*`);
 
 const trustedSites = JSON.parse(read('src/trusted-sites.json'));
+// The base list keeps its sources and dates, so the badge can show where a verdict comes from.
 const base = {
-  trusted: (trustedSites.trusted || []).map((d) => String(d).toLowerCase()),
-  disputed: (trustedSites.disputed || []).map((d) => String(d).toLowerCase()),
-  malware: (trustedSites.malware || []).map((d) => String(d).toLowerCase()),
+  sources: trustedSites.sources || {},
+  brands: trustedSites.brands || [],
+  trusted: (trustedSites.trusted || []).map((d) => (typeof d === 'string' ? { domain: String(d).toLowerCase() } : { ...d, domain: String(d.domain).toLowerCase() })),
+  disputed: (trustedSites.disputed || []).map((d) => (typeof d === 'string' ? { domain: String(d).toLowerCase() } : { ...d, domain: String(d.domain).toLowerCase() })),
+  malware: (trustedSites.malware || []).map((d) => (typeof d === 'string' ? { domain: String(d).toLowerCase() } : { ...d, domain: String(d.domain).toLowerCase() })),
 };
 
 // The trusted list is data, not code, so it is inlined into the bundle at build time.
-const CORE_MARKER = '/* __TRUSTED_BASE__ */ { trusted: [], disputed: [], malware: [] }';
+const CORE_MARKER = '/* __TRUSTED_BASE__ */ { sources: {}, brands: [], trusted: [], disputed: [], malware: [] }';
 const coreSrc = read('src/core.js');
 if (!coreSrc.includes(CORE_MARKER)) throw new Error('trusted-sites marker not found in src/core.js');
 const core = coreSrc.replace(CORE_MARKER, '/* inlined from src/trusted-sites.json */ ' + JSON.stringify(base));

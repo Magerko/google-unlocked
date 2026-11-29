@@ -1,13 +1,5208 @@
 {
-  "_comment": "Base rating of sites known to the project. Four levels: trusted (safe), disputed (doubtful), malware (malicious) and unverified (everything not listed here). The build inlines this file into core.js. Users can extend or override it in the extension settings.",
-  "trusted": [
-    "archive.org",
-    "openlibrary.org",
-    "github.com",
-    "gitlab.com",
-    "wikimedia.org",
-    "wikipedia.org"
+  "_comment": "Base rating of sites, taken from community sources. Four levels: trusted, disputed, malware and unverified (everything not listed here). Each entry keeps the source it comes from, and each source keeps its own date, so the list explains where every verdict comes from. The build inlines this file into core.js; users can extend or override it in the extension settings.",
+  "sources": {
+    "wiki/unsafe-sites": {
+      "title": "r/Piracy Wiki — Unsafe Sites",
+      "url": "https://www.reddit.com/r/Piracy/wiki/megathread/unsafe-sites/",
+      "date": "2025-05-24",
+      "kind": "community warning list"
+    },
+    "fmhy": {
+      "title": "FMHY (freemoviesathome)",
+      "url": "https://fmhy.net/",
+      "date": "2026-11-10",
+      "kind": "community link list"
+    },
+    "seed": {
+      "title": "Seed list of the project author",
+      "url": "https://github.com/Stintik-123/google-unlocked",
+      "date": "2026-11-29",
+      "kind": "hand-picked"
+    },
+    "wiki/all_purpose": {
+      "title": "r/Piracy Wiki — Megathread / All Purpose",
+      "url": "https://www.reddit.com/r/Piracy/wiki/megathread/all_purpose/",
+      "date": "2026-10-28",
+      "kind": "moderator-approved link list"
+    },
+    "wiki/anime": {
+      "title": "r/Piracy Wiki — Megathread / Anime",
+      "url": "https://www.reddit.com/r/Piracy/wiki/megathread/anime/",
+      "date": "2026-11-02",
+      "kind": "moderator-approved link list"
+    },
+    "wiki/books": {
+      "title": "r/Piracy Wiki — Megathread / Books",
+      "url": "https://www.reddit.com/r/Piracy/wiki/megathread/books/",
+      "date": "2026-11-09",
+      "kind": "moderator-approved link list"
+    },
+    "wiki/emulators": {
+      "title": "r/Piracy Wiki — Megathread / Emulators",
+      "url": "https://www.reddit.com/r/Piracy/wiki/megathread/emulators/",
+      "date": "2026-05-12",
+      "kind": "moderator-approved link list"
+    },
+    "wiki/games": {
+      "title": "r/Piracy Wiki — Megathread / Games",
+      "url": "https://www.reddit.com/r/Piracy/wiki/megathread/games/",
+      "date": "2026-11-23",
+      "kind": "moderator-approved link list"
+    },
+    "wiki/mobile": {
+      "title": "r/Piracy Wiki — Megathread / Mobile",
+      "url": "https://www.reddit.com/r/Piracy/wiki/megathread/mobile/",
+      "date": "2026-08-31",
+      "kind": "moderator-approved link list"
+    },
+    "wiki/movies_and_tv": {
+      "title": "r/Piracy Wiki — Megathread / Movies & TV",
+      "url": "https://www.reddit.com/r/Piracy/wiki/megathread/movies_and_tv/",
+      "date": "2026-11-27",
+      "kind": "moderator-approved link list"
+    },
+    "wiki/music": {
+      "title": "r/Piracy Wiki — Megathread / Music",
+      "url": "https://www.reddit.com/r/Piracy/wiki/megathread/music/",
+      "date": "2026-09-12",
+      "kind": "moderator-approved link list"
+    },
+    "wiki/software": {
+      "title": "r/Piracy Wiki — Megathread / Software",
+      "url": "https://www.reddit.com/r/Piracy/wiki/megathread/software/",
+      "date": "2026-11-24",
+      "kind": "moderator-approved link list"
+    },
+    "wiki/tools": {
+      "title": "r/Piracy Wiki — Megathread / Tools",
+      "url": "https://www.reddit.com/r/Piracy/wiki/megathread/tools/",
+      "date": "2026-05-28",
+      "kind": "moderator-approved link list"
+    }
+  },
+  "brands": [
+    {
+      "name": "AniMixPlay",
+      "level": "disputed",
+      "reason": "Fake clone",
+      "source": "wiki/unsafe-sites"
+    },
+    {
+      "name": "Zoro",
+      "level": "disputed",
+      "reason": "Fake clone",
+      "source": "wiki/unsafe-sites"
+    },
+    {
+      "name": "CoolROM",
+      "level": "malware",
+      "reason": "Unethical conduct: injection of insidious malware",
+      "source": "wiki/unsafe-sites"
+    },
+    {
+      "name": "Soap2day",
+      "level": "disputed",
+      "reason": "Fake clone",
+      "source": "wiki/unsafe-sites"
+    },
+    {
+      "name": "CracksHash",
+      "level": "malware",
+      "reason": "Unethical conduct: injection of insidious malware",
+      "source": "wiki/unsafe-sites"
+    }
   ],
-  "disputed": [],
-  "malware": []
+  "trusted": [
+    {
+      "domain": "0mag.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "0xacab.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "1024teradl.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "123animehub.cc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "1337x.to",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "18kami.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "1ddl.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "1fichier.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "1flex.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "1shows.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "1tamilmv.fi",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "1tube.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "1vegamovies.baby",
+      "source": "fmhy"
+    },
+    {
+      "domain": "1vegamovies.cc",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "1waves.gd",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "2024.myfreemp3juices.cc",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "2share.su",
+      "source": "fmhy"
+    },
+    {
+      "domain": "321movies.co.uk",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "3dsroms.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "3ost.ru",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "4d2.sh",
+      "source": "fmhy"
+    },
+    {
+      "domain": "4khdhub.one",
+      "source": "fmhy"
+    },
+    {
+      "domain": "4shared.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "67movies.st",
+      "source": "fmhy"
+    },
+    {
+      "domain": "7-zip.org",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "7reels.cc",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "94fbrdl.com",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "9animstv.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "abandonwaregames.net",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "abdownloadmanager.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "abyss.to",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "academictorrents.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "accrescent.app",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "acermovies.net",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "adaway.org",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "addic7ed.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "addictinggames.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "adiirc.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "adit-hd.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "aedownload.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "aether.st",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "aimp.ru",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "airvpn.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "all-wish.me",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "allmanga.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "alternativeto.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "alterportal.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "amnezia.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "amp3.cc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "an1.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "androeed.store",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "android.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "androidrepublic.org",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "anicine.sbs",
+      "source": "fmhy"
+    },
+    {
+      "domain": "anidb.net",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "anihosts.xyz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "anihq.cc",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "anikuro.to",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "anilist.co",
+      "source": "wiki/anime",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "anime-planet.com",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "anime.nexus",
+      "source": "fmhy"
+    },
+    {
+      "domain": "anime.uniquestream.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "animedex.fun",
+      "source": "fmhy"
+    },
+    {
+      "domain": "animekhor.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "animelover.site",
+      "source": "fmhy"
+    },
+    {
+      "domain": "animenana.com",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "animenosub.to",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "animeonsen.xyz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "animeout.xyz",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "animepahe.pw",
+      "source": "wiki/anime",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "animeparadise.moe",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "animesilo.cc",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "animethemes.moe",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "animetosho.org",
+      "source": "wiki/anime",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "animetvplus.xyz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "animex.one",
+      "source": "fmhy"
+    },
+    {
+      "domain": "animexin.dev",
+      "source": "fmhy"
+    },
+    {
+      "domain": "animexin.vip",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "animey.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "anitousen.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "aniwaves.ru",
+      "source": "fmhy"
+    },
+    {
+      "domain": "anixx.fun",
+      "source": "fmhy"
+    },
+    {
+      "domain": "aniyomi.org",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "anizone.to",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "ankergames.net",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "annas-archive.gl",
+      "source": "wiki/books",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "anonops.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "antra.hoshi.cfd",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "anything.rip",
+      "source": "fmhy"
+    },
+    {
+      "domain": "apexmovies.net",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "apkcombo.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "apkmirror.com",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "apkmodsearch.pages.dev",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "apkmody.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "appaudiobooks.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "appdoze.net",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "appnetica.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "apps.gnome.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "apps.kde.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "appstorrent.ru",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "aqross.app",
+      "source": "fmhy"
+    },
+    {
+      "domain": "archiv.pw",
+      "source": "fmhy"
+    },
+    {
+      "domain": "archive.org",
+      "source": "seed"
+    },
+    {
+      "domain": "arcod.xyz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ares-emu.net",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "aria2.github.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "arkadium.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "arrow-dl.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "arrowtv.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "artistgrid.cx",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "artscene.textfiles.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ascendara.app",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "asiaflix.in",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "astralgames.net",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "atm.rip",
+      "source": "fmhy"
+    },
+    {
+      "domain": "atsu.moe",
+      "source": "fmhy"
+    },
+    {
+      "domain": "audioaz.com",
+      "source": "wiki/books",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "audiobookbay.lu",
+      "source": "wiki/books",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "audiobooks4soul.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "audiofetcher.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "audiorelay.net",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "audioz.download",
+      "source": "wiki/software",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "auroraoss.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "autobrr.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "awesome.ipfs.tech",
+      "source": "fmhy"
+    },
+    {
+      "domain": "axekin.com",
+      "source": "wiki/emulators",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "azmp3.cc",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "baen.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "banime.top",
+      "source": "fmhy"
+    },
+    {
+      "domain": "basementx.lol",
+      "source": "fmhy"
+    },
+    {
+      "domain": "batcave.biz",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "bazarr.media",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "bcine.ru",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "bdebooks.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "beatrice-raws.org",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "beech.watch",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "best-moviez.ws",
+      "source": "fmhy"
+    },
+    {
+      "domain": "bestfile.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "bestmp3converter.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "beta.cno.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "beta.way2movies.live",
+      "source": "fmhy"
+    },
+    {
+      "domain": "bigaudiobooks.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "biglybt.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "bilibili.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "bingeflix.tv",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "birds-are-nice.me",
+      "source": "fmhy"
+    },
+    {
+      "domain": "bitflu.workaround.ch",
+      "source": "fmhy"
+    },
+    {
+      "domain": "bitmagnet.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "bitmask.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "bitport.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "bitsearch.to",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "blaze.vercel.app",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "blip.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "blockaway.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "blog.trailofbits.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "blueroms.ws",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "bookaudiobooks.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "bookfrom.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "box.juicey.dev",
+      "source": "fmhy"
+    },
+    {
+      "domain": "bstsrs.in",
+      "source": "fmhy"
+    },
+    {
+      "domain": "bt4gprx.com",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "btdig.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "buzzheavier.com",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "bypass.lc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "bypass.vip",
+      "source": "fmhy"
+    },
+    {
+      "domain": "byxatab.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "calibre-ebook.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "canna-power.to",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "canna.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "carpeludum.com",
+      "source": "wiki/emulators",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "catbox.moe",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "ccmixter.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cdromance.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cemu.info",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "censortracker.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "chauthanh.info",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "chillflix.lol",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cine.su",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "cinecat.eu",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cinejoy.to",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "cinelite.xyz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cinema.bz",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "cinemacity.cc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cinetaro.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cinezo.net",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "cinezo.st",
+      "source": "fmhy"
+    },
+    {
+      "domain": "clashverge.dev",
+      "source": "fmhy"
+    },
+    {
+      "domain": "classicreload.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "clicknupload.click",
+      "source": "fmhy"
+    },
+    {
+      "domain": "clip.fish",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cno.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cnvmp3.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "cobalt.tools",
+      "source": "wiki/music",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "codec.kyiv.ua",
+      "source": "wiki/software",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "codecpack.co",
+      "source": "fmhy"
+    },
+    {
+      "domain": "collectionchamber.blogspot.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "comicbookplus.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "comix.to",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "consoleroms.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "convos.chat",
+      "source": "fmhy"
+    },
+    {
+      "domain": "coolmathgames.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "coreflix.tv",
+      "source": "fmhy"
+    },
+    {
+      "domain": "coreradio.online",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cornclick.com",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "coursesbag.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "cracked-games.org",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "cracksurl.com",
+      "source": "wiki/software",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "crazygames.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "cross-seed.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "croxyproxy.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cryptfiles.cloud",
+      "source": "fmhy"
+    },
+    {
+      "domain": "cs.rin.ru",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "cse.google.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "cufonfonts.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "cybrox.pro",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dabmusic.xyz",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "dafontfree.io",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "dailymotion.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dailyuploads.net",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "damag.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dashbeam.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dashflix.top",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "datanodes.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ddlbase.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "deadpulpit.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "debridmediamanager.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "debridvault.elfhosted.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "deezmate.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "deluge-torrent.org",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "depositfiles.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "developify.ca",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "dfonts.org",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "diakov.net",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "digitalbook.io",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "discogc.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "discografias-completas.org",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "distribyted.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dnscrypt.info",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dnstt.xyz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "doc.yaronzz.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "docs.sanaei.dev",
+      "source": "fmhy"
+    },
+    {
+      "domain": "docs.titaniumnetwork.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dolphin-emu.org",
+      "source": "wiki/emulators",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "donkey.to",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "doodstream.com",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "dosdeck.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "dosyaupload.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "doubledouble.top",
+      "source": "wiki/music",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "downdetector.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "downforeveryoneorjustme.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "download-soundtracks.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "downloadha.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "downloadmusicschool.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "downloadpirate.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "downloads-anymovies.co",
+      "source": "fmhy"
+    },
+    {
+      "domain": "downloads.khinsider.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "downloadsound.cloud",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "downmagaz.net",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "downthemall.org",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "downturk.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dpgroup.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "draculatheme.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dramaday.me",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "drevosindex.com",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "drop.lol",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "dropdrive.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dropmb.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dropmefiles.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dropmefiles.com.ua",
+      "source": "fmhy"
+    },
+    {
+      "domain": "duafile.com",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "duckstation.org",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "dulo.mov",
+      "source": "fmhy"
+    },
+    {
+      "domain": "dvdeez.top",
+      "source": "fmhy"
+    },
+    {
+      "domain": "easyupload.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "ebook-hunter.org",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "ebookoz.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ebooks.i2p",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ebooks1001.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "eden-emu.dev",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "edisk.cz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "einthusan.tv",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "elamigos.site",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "elenemigos.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "elmedia-video-player.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "eltorr.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "emby.media",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "emu-land.net",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "emudeck.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "emugames.net",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "emulation.gametechwiki.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "emulator-zone.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "emupedia.net",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "en.booksee.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "en2.freemp3.tube",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "encode.su",
+      "source": "fmhy"
+    },
+    {
+      "domain": "epicroms.net",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "epsxe.com",
+      "source": "wiki/emulators",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "erai-raws.info",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "erickutcher.github.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "es-de.org",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "european-alternatives.eu",
+      "source": "fmhy"
+    },
+    {
+      "domain": "explainxkcd.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "explosm.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ext.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "extranet.torrentbay.st",
+      "source": "fmhy"
+    },
+    {
+      "domain": "extratorrent.st",
+      "source": "fmhy"
+    },
+    {
+      "domain": "exystence.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "eyedex.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "eztvx.to",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "ezyzip.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "f-droid.org",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "famelack.com",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "fanfox.net",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "fastssh.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "fceux.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "fcpic.nesbbs.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "fearlessrevolution.com",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "fex.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "file.fast",
+      "source": "fmhy"
+    },
+    {
+      "domain": "file.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "file.kiwi",
+      "source": "fmhy"
+    },
+    {
+      "domain": "file.pizza",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "filebin.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filecxx.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "fileditch.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "fileforums.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filego.app",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filego.at",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filekeeper.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filemood.com",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "filemoon.sx",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "fileport.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "files.rg-adguard.net",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "filespayouts.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filester.me",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filesyard.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filetransfer.kpn.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "filez.stream",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filezilla-project.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filmex.to",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "filmfans.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filmgo.live",
+      "source": "fmhy"
+    },
+    {
+      "domain": "films.waploaded.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "filter.watch",
+      "source": "fmhy"
+    },
+    {
+      "domain": "fireload.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "fitgirl-repacks.site",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "flac.music.hi.cn",
+      "source": "fmhy"
+    },
+    {
+      "domain": "flacattack.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "flacmusic.info",
+      "source": "fmhy"
+    },
+    {
+      "domain": "flexget.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "flibusta.i2p",
+      "source": "fmhy"
+    },
+    {
+      "domain": "flibusta.is",
+      "source": "fmhy"
+    },
+    {
+      "domain": "flickystream.mov",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "flingtrainer.com",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "flixer.gd",
+      "source": "fmhy"
+    },
+    {
+      "domain": "flixer.su",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "flood.js.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "fluffle.cc",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "fluxer.gg",
+      "source": "fmhy"
+    },
+    {
+      "domain": "flystream.net",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "fondfont.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "fontbolt.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "fontget.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "fontmeme.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "fonts.google.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "fonts4free.net",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "fontshub.pro",
+      "source": "wiki/software",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "fontspace.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "fontsquirrel.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "foobar2000.org",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "forcoder.net",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "forum.mobilism.org",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "forum.torrminatorr.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "fosstorrents.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "free-movies.to",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "free80sarcade.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "freebannedbooks.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "freechinesefont.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "freeclassicaudiobooks.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "freecoursesite.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "freedium-mirror.cfd",
+      "source": "fmhy"
+    },
+    {
+      "domain": "freedl.ink",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "freedownloadmanager.org",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "freeeducationweb.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "freegamesmax.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "freegogpcgames.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "freejapanesefont.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "freekoreanfont.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "freemagazines.top",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "freemidi.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "freemp3cloud.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "freesocks.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "freetubeapp.io",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "freevideoeffect.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "freevpn.us",
+      "source": "fmhy"
+    },
+    {
+      "domain": "fromsmash.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "fsharetv.co",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "fuckingfast.co",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "fulllengthaudiobooks.net",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "g-meh.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "g4u.to",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "galaxyaudiobook.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "gamdie.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "game-siphon.vercel.app",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "gamebounty.st",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "gamebounty.world",
+      "source": "fmhy"
+    },
+    {
+      "domain": "gamecopyworld.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "gamepcfull.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "games4u.org",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "gamesfrog.com",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "gamespack.net",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "gamevau.lt",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "gamezdl.cc",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "gba.js.org",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "gbatemp.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "geph.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "gestdown.info",
+      "source": "fmhy"
+    },
+    {
+      "domain": "get4all.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "getcomics.org",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "getcroc.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "getfoxyproxy.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "getindevice.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "getlumen.cloud",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "getmusicbee.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "getoutline.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "getqui.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "getrockmusic.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "getsurge.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "ghostflix.st",
+      "source": "fmhy"
+    },
+    {
+      "domain": "gift4designer.net",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "gigafile.nu",
+      "source": "fmhy"
+    },
+    {
+      "domain": "gitflic.ru",
+      "source": "fmhy"
+    },
+    {
+      "domain": "github.com",
+      "source": "seed"
+    },
+    {
+      "domain": "gitlab.com",
+      "source": "seed"
+    },
+    {
+      "domain": "glitchify.org",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "gload.to",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "glorybeats.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "go-to-library.sk",
+      "source": "fmhy"
+    },
+    {
+      "domain": "gofile.io",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "gog-rev.com",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "gog.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "goldenaudiobook.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "gopeed.com",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "goplay.su",
+      "source": "fmhy"
+    },
+    {
+      "domain": "gotaku.to",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "grayjay.app",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "greenssh.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "grosfichiers.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "guides.viren070.me",
+      "source": "fmhy"
+    },
+    {
+      "domain": "gutenberg.org",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "hakuneko.download",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "hatchzip.dev",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hayase.watch",
+      "source": "wiki/anime",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "hdaudiobooks.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "hdencode.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hdhub4u.bi",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hdmovieshub.fyi",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hdvinnie.github.io",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "heartive.pages.dev",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "heroicgameslauncher.com",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "hexa.su",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hexload.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "hi10anime.com",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "hidan.sh",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "hiddify.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hindmoviez.cafe",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hizsearch.pages.dev",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "hollymoviehd.cc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hostb.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hotaudiobooks.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "howdy.id",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hshop.erista.me",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hunterae.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "huzske.com",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "hxfile.co",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hydra.javad.dev",
+      "source": "fmhy"
+    },
+    {
+      "domain": "hydrahd.io",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "icefy.top",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "ifonts.xyz",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "iina.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "imagenetz.de",
+      "source": "fmhy"
+    },
+    {
+      "domain": "imfile.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "insmac.org",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "installgames.net",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "interviewfor.red",
+      "source": "fmhy"
+    },
+    {
+      "domain": "intmusic.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "intro-hd.net",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "inventaire.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "invidious.io",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "iogames.space",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "ipfs.tech",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ipfscluster.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "iroh.computer",
+      "source": "fmhy"
+    },
+    {
+      "domain": "iteraplay.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ivigo.cc",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "ivpn.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "jagoanssh.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "jdownloader.org",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "jellyfin.org",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "jhelumcorp.github.io",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "joinmayberry.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "jpopsingles.eu",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "jumbomail.me",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "justanime.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "justbeamit.com",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "justfreebooks.info",
+      "source": "fmhy"
+    },
+    {
+      "domain": "justindex.cc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "justrun.is-a.dev",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "k-drama.in",
+      "source": "fmhy"
+    },
+    {
+      "domain": "kaa.lt",
+      "source": "fmhy"
+    },
+    {
+      "domain": "kagane.org",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "kaoskrew.org",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "katzddl.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "kawaiianime.cc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "kayoanime.com",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "kdeconnect.kde.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "kdramaost.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "keka.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "kisskh.co",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "kissvk.pro",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "kitsu.io",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "kmmovies.shop",
+      "source": "fmhy"
+    },
+    {
+      "domain": "kmplayer.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "knaben.eu",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "knaben.info",
+      "source": "fmhy"
+    },
+    {
+      "domain": "knaben.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "kodasusaka.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "koddo.to",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "kodi.tv",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "kojima48.blogspot.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "kontrast.top",
+      "source": "fmhy"
+    },
+    {
+      "domain": "konversation.kde.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "krakenfiles.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "kryo.to",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "kumu.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "kupdf.net",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "kuroiru.co",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "kurozora.app",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "landrop.app",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "lantern.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "lardbit.github.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "lategames.net",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "latestmovies.net",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "launchbox-app.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "legendsworld.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "lemmy.dbzer0.com",
+      "source": "wiki/software",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "levidia.ch",
+      "source": "fmhy"
+    },
+    {
+      "domain": "lfmx.app",
+      "source": "fmhy"
+    },
+    {
+      "domain": "liber3.eth.limo",
+      "source": "wiki/books",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "libera.chat",
+      "source": "fmhy"
+    },
+    {
+      "domain": "libgen.li",
+      "source": "fmhy"
+    },
+    {
+      "domain": "librarygenesis.net",
+      "source": "wiki/books",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "librera.mobi",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "libretube.dev",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "librivox.org",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "lidarr.audio",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "lightdl.xyz",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "lightning-share.vercel.app",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "limetorrents.fun",
+      "source": "fmhy"
+    },
+    {
+      "domain": "limetorrents.lol",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "lite.mocha.my",
+      "source": "fmhy"
+    },
+    {
+      "domain": "liteapks.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "litterbox.catbox.moe",
+      "source": "fmhy"
+    },
+    {
+      "domain": "lmanime.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "localsend.org",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "locoloader.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "lookmovie2.to",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "lossless-music.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "losslessalbums.club",
+      "source": "fmhy"
+    },
+    {
+      "domain": "lrepacks.net",
+      "source": "wiki/software",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "lucida.to",
+      "source": "wiki/music",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "luckypatchers.com",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "luffyfiles.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "m-zone.org",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "m210.duke4.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "m2v.ru",
+      "source": "fmhy"
+    },
+    {
+      "domain": "m4ckd0ge-repacks.site",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "macappdownload.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "macx.ws",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "madnessbeat.club",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "magesy.blog",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "magnet.diy",
+      "source": "fmhy"
+    },
+    {
+      "domain": "magnet2torrent.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mamedev.org",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "mangabot.github.io",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "mangabuddy.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "mangadex-dl.mansuf.link",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mangadex.org",
+      "source": "wiki/books",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "mangadot.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mangafire.to",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "mangahub.io",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "mangakakalot.gg",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "mangakatana.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "mangapill.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "mangaread.org",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "manybooks.net",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "mapple.tv",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "marafile.cc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "massgrave.dev",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "matchaup.my",
+      "source": "fmhy"
+    },
+    {
+      "domain": "materialio.us",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "matrix.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "max-rls.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mayakron.altervista.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "meawfy.com",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "medeberiya.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "media.cm",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "mediafire.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "mednafen.github.io",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "mega.io",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "mega4upload.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "megadrive-emulator.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "megagames.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "megaup.net",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "meguanime.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "melonds.kuribo64.net",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "meowtv.ru",
+      "source": "fmhy"
+    },
+    {
+      "domain": "merlinwz.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mgba.io",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "midicities.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mihon.app",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "mikudb.moe",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "milkie.cc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "miroppb.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mirrorace.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "mirrored.to",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "miruro.tv",
+      "source": "wiki/anime",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "mixdrop.ag",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "mixesdb.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mixloads.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mixupload.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mkissa.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mkvbase.site",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mkvdrama.org",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "mmnt.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mocha.my",
+      "source": "fmhy"
+    },
+    {
+      "domain": "moddingway.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "modlist.in",
+      "source": "fmhy"
+    },
+    {
+      "domain": "modyolo.com",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "monkrus.dvuzu.com",
+      "source": "wiki/software",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "monochrome.st",
+      "source": "fmhy"
+    },
+    {
+      "domain": "monochrome.tf",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "moondownload.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "motka.net",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "motrix.app",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "moum.top",
+      "source": "fmhy"
+    },
+    {
+      "domain": "movieparadise.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "moviesnipipay.me",
+      "source": "fmhy"
+    },
+    {
+      "domain": "movish.to",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "mp3db.pro",
+      "source": "fmhy"
+    },
+    {
+      "domain": "mp3mango.net",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "mp3vanced.online",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "mpv.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "mrantifun.net",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "msearch.vercel.app",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "muffon.netlify.app",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "multishows.top",
+      "source": "fmhy"
+    },
+    {
+      "domain": "multiup.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "muntashirakon.github.io",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "musicbrainz.tech",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "musicdex.org",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "musicrider.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "musify.club",
+      "source": "fmhy"
+    },
+    {
+      "domain": "musopen.org",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "myabandonware.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "myanimelist.net",
+      "source": "wiki/anime",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "myanonamouse.net",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "naijavault.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "nanazip.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "neatbytes.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "nepu.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "nesfiles.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "netbird.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "netguard.me",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "netsplit.de",
+      "source": "fmhy"
+    },
+    {
+      "domain": "new-team.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "new.fileditch.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "new.katmoviehd.top",
+      "source": "fmhy"
+    },
+    {
+      "domain": "new.nahrajsoubor.cz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "new.space",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "newalbumreleases.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "newpipe.net",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "nginxproxymanager.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ngp.re",
+      "source": "fmhy"
+    },
+    {
+      "domain": "nicotine-plus.org",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "nicovideo.jp",
+      "source": "fmhy"
+    },
+    {
+      "domain": "nippydrop.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "nnmclub.to",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "nodata.tv",
+      "source": "fmhy"
+    },
+    {
+      "domain": "node-snapdrop.onrender.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "noobsubs.com",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "nopaystation.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "novanon.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "novelbuddy.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "novelcool.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "novelfire.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "novelphoenix.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "noxx.gg",
+      "source": "fmhy"
+    },
+    {
+      "domain": "nsaneforums.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "nswrom.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "nts.live",
+      "source": "fmhy"
+    },
+    {
+      "domain": "nullbeat.thevolecitor.qzz.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "numb3rs.stream",
+      "source": "fmhy"
+    },
+    {
+      "domain": "nxbrew.net",
+      "source": "wiki/emulators",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "nyaa.si",
+      "source": "wiki/anime",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "nym.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "nyora.xyz",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "oceanofpdf.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "octavestreaming.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "odcrawler.xyz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "olamovies.dad",
+      "source": "fmhy"
+    },
+    {
+      "domain": "old-games.ru",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "oldgamesdownload.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "oleksis.github.io",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "one.one.one.one",
+      "source": "fmhy"
+    },
+    {
+      "domain": "oneforalldownloader.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "onionshare.org",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "onisaga.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "online-courses.club",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "online-fix.me",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "open-slum.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "openemu.org",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "openlibrary.org",
+      "source": "seed"
+    },
+    {
+      "domain": "opensubtitles.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "opentunnel.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "openuserjs.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "openvpn.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "opnxng.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "origrid.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "orpheus.network",
+      "source": "fmhy"
+    },
+    {
+      "domain": "osmc.tv",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "ovagames.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "pahe.ink",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "pairdrop.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "pantyflix.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "paste.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "pastebin.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "pasted.sh",
+      "source": "fmhy"
+    },
+    {
+      "domain": "patchy.moe",
+      "source": "fmhy"
+    },
+    {
+      "domain": "patrins.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "pcgamingwiki.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "pcsx2.net",
+      "source": "wiki/emulators",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "pdalife.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "pdfmagazines.club",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "pdfroom.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "pearcrypt.lol",
+      "source": "fmhy"
+    },
+    {
+      "domain": "peazip.github.io",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "persepolisdm.github.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "phantom.lol",
+      "source": "fmhy"
+    },
+    {
+      "domain": "pikatorrent.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "pillows.su",
+      "source": "fmhy"
+    },
+    {
+      "domain": "piped.video",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "pixeldrain-bypass.gamedrive.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "pixeldrain.com",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "pj64-emu.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "platinmods.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "playclassic.games",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "playlists.at",
+      "source": "fmhy"
+    },
+    {
+      "domain": "playnite.link",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "playsearch.kaki87.net",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "playtorrio.pages.dev",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "playtorrio.xyz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "plc4me.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "plex.tv",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "plugins4free.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "plugintorrent.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "plustransfer.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "pluto.tv",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "poki.com",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "polyuploader.vercel.app",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "pone.rs",
+      "source": "fmhy"
+    },
+    {
+      "domain": "posilej.cz",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "potiongang.fr",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "potplayer.daum.net",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "powder.media",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "powvideo.net",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "ppsspp.org",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "predataba.se",
+      "source": "fmhy"
+    },
+    {
+      "domain": "predb.net",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "pressplay.top",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "pressplayx.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "pressreleased.alwaysdata.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "primewire.mov",
+      "source": "fmhy"
+    },
+    {
+      "domain": "primewire.nexus",
+      "source": "fmhy"
+    },
+    {
+      "domain": "pritunl.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "privadovpn.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "protonvpn.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "prowlarr.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "proxy-checker.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "proxyium.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "proxyof2.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "proxypal.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "psa.wf",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "psarips.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "psiphon.ca",
+      "source": "fmhy"
+    },
+    {
+      "domain": "psychodownloads.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "publicdomaintorrents.info",
+      "source": "fmhy"
+    },
+    {
+      "domain": "pyload.net",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "pymedusa.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "qbittorrent.org",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "qrcp.sh",
+      "source": "fmhy"
+    },
+    {
+      "domain": "r-roms.github.io",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "r7zxn.cc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "racevpn.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "radarr.video",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "rar.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "rarbgdump.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "rarefilmm.com",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "ravebooksearch.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "ravegamesearch.pages.dev",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "ravesoftwaresearch.pages.dev",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "rdrop.link",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "readfrom.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "readmedium.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "real-debrid.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "reanime.to",
+      "source": "wiki/anime",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "recherche-ebook.fr",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "redacted.sh",
+      "source": "fmhy"
+    },
+    {
+      "domain": "redflix.one",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "redream.io",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "reelix.ac",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "reflect4.me",
+      "source": "fmhy"
+    },
+    {
+      "domain": "releasehive.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "reloadedsteam.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "renovatiorecords.blogspot.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "rentry.org",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "repacklab.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "rethinkdns.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "retro-exo.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "retroachievements.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "retroarch.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "retrodeck.net",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "retrogames.cz",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "retrogames.onl",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "retrogamesonline.io",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "retrogametalk.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "retrostic.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "revanced.app",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "riseup.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "rivestream.app",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "rizon.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "rlsbb.ru",
+      "source": "fmhy"
+    },
+    {
+      "domain": "rlsxtvt.icu",
+      "source": "fmhy"
+    },
+    {
+      "domain": "rmz.cr",
+      "source": "fmhy"
+    },
+    {
+      "domain": "rockdownload.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "romhack.ing",
+      "source": "fmhy"
+    },
+    {
+      "domain": "romhacking.net",
+      "source": "wiki/emulators",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "romhackplaza.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "romheaven.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "romhustler.org",
+      "source": "wiki/emulators",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "romshq.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "romsim.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "romslab.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "romspedia.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "romspure.cc",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "romulation.org",
+      "source": "wiki/emulators",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "rootz.so",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "rpcs3.net",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "rreelstream.live",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "rtorrent.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "rustorka.com",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "rutor.info",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "rutor.is",
+      "source": "fmhy"
+    },
+    {
+      "domain": "rutracker.org",
+      "source": "wiki/all_purpose",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "saavn.odskyler.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "saladroom.net",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "sameboy.github.io",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "savedly.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "scene.cat",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "schizoduckie.github.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "sci-hub.su",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "scloud.ws",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "scnlog.me",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "scnsrc.me",
+      "source": "fmhy"
+    },
+    {
+      "domain": "screenopps.com",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "seal.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "seanime.app",
+      "source": "fmhy"
+    },
+    {
+      "domain": "seanime.rahim.app",
+      "source": "wiki/anime",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "search.extto.com",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "seedboxgui.de",
+      "source": "fmhy"
+    },
+    {
+      "domain": "seedr.cc",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "send.cm",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "send.hrzn.cool",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "send.internxt.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "send.now",
+      "source": "fmhy"
+    },
+    {
+      "domain": "send.tresorit.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "send.vis.ee",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "sendfa.st",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "sendfilesencrypted.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "sendgb.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "sendvid.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "seriesvault.win",
+      "source": "fmhy"
+    },
+    {
+      "domain": "shadowmere.xyz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "shadowsocks.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "shailendramaurya.github.io",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "share.acgnx.se",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "sharebb.me",
+      "source": "fmhy"
+    },
+    {
+      "domain": "sharemania.us",
+      "source": "fmhy"
+    },
+    {
+      "domain": "sharrr.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "shiopa.com",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "showbox.media",
+      "source": "fmhy"
+    },
+    {
+      "domain": "sickchill.github.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "simkl.com",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "simpmusic.org",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "sing-box.sagernet.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "sittingonclouds.net",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "skipped.lol",
+      "source": "fmhy"
+    },
+    {
+      "domain": "skraper.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "slsknet.org",
+      "source": "wiki/music",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "smashystream.xyz",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "smplayer.info",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "snes9x.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "snowfl.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "snowflake.torproject.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "soft98.ir",
+      "source": "wiki/software",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "softarchive.download",
+      "source": "fmhy"
+    },
+    {
+      "domain": "softarchive.is",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "softlay.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "software.annas-archive.gl",
+      "source": "fmhy"
+    },
+    {
+      "domain": "solidaritycinema.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "sonarr.tv",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "songslover.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "sonicbit.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "soundclick.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "soundcloudmp3.cc",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "space.olamovies.dad",
+      "source": "fmhy"
+    },
+    {
+      "domain": "spacedom.live",
+      "source": "fmhy"
+    },
+    {
+      "domain": "spacedrop.app",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "spicetify.app",
+      "source": "wiki/music",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "spinneretrepacks.qzz.io",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "spotdl.readthedocs.io",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "spotidownloader.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "spotifymate.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "spotisaver.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "spotube.krtirtho.dev",
+      "source": "wiki/music",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "sprend.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "squid-board.org",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "squid.wtf",
+      "source": "wiki/music",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "squidify.org",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "srrdb.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ssega.com",
+      "source": "wiki/emulators",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "sshkit.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "sshocean.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "sslsecureproxy.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ssrmovies.blue",
+      "source": "fmhy"
+    },
+    {
+      "domain": "stacher.io",
+      "source": "wiki/music",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "stagatv.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "standardebooks.org",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "stashr.wtf",
+      "source": "fmhy"
+    },
+    {
+      "domain": "station307.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "steamgg.net",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "steamora.net",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "steamrip.com",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "steamunderground.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "stefnotch.github.io",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "storage.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "storynory.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "streamable.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "streamtape.com",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "stremio.ar0.eu",
+      "source": "fmhy"
+    },
+    {
+      "domain": "stremio.com",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "sub-scene.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "subdl.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "subsl.top",
+      "source": "fmhy"
+    },
+    {
+      "domain": "subsource.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "subsplease.org",
+      "source": "wiki/anime",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "sukidesuost.info",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "supercompression.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "sweetfox.app",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "swisstransfer.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "taiga.moe",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "tailscale.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "tancpol.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "taodung.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "tapochek.net",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "tasker.joaoapps.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "teamos.xyz",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "techtoroms.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "tehparadox.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "temp.kotol.cloud",
+      "source": "fmhy"
+    },
+    {
+      "domain": "temp.sh",
+      "source": "fmhy"
+    },
+    {
+      "domain": "terafetch.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "termscp.rs",
+      "source": "fmhy"
+    },
+    {
+      "domain": "termux.dev",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "tfpdl.se",
+      "source": "fmhy"
+    },
+    {
+      "domain": "the-dark-games.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "theblackholebay.lol",
+      "source": "fmhy"
+    },
+    {
+      "domain": "thelounge.chat",
+      "source": "fmhy"
+    },
+    {
+      "domain": "themfire.pro",
+      "source": "fmhy"
+    },
+    {
+      "domain": "theoz.wiki",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "theunarchiver.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "theuser.cloud",
+      "source": "fmhy"
+    },
+    {
+      "domain": "tidal.odskyler.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "tilde.chat",
+      "source": "fmhy"
+    },
+    {
+      "domain": "tinc-vpn.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "titaniumnetwork.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "tixati.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "todaytvseries1.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "toffeeshare.com",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "toflix.co",
+      "source": "fmhy"
+    },
+    {
+      "domain": "tokyoinsider.com",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "tokyotosho.info",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "tonkacine.watch",
+      "source": "fmhy"
+    },
+    {
+      "domain": "toonily.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "toonkotsu.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "torbox.app",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "torlock.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "torrent-games.games",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "torrentdownload.info",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "torrentdownloads.pro",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "torrenting.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "torrentkitty.tv",
+      "source": "fmhy"
+    },
+    {
+      "domain": "torrentleech.org",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "torrentmac.net",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "torrentproject.cc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "torrentquest.com",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "torrents-csv.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "torrentsafe.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "torrentsurf.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "torrminatorr.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "tr4ker.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "trackerpathways.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "trackersignup.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "transfer.it",
+      "source": "fmhy"
+    },
+    {
+      "domain": "transfer.pcloud.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "transfernow.net",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "transfersize.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "transfert.free.fr",
+      "source": "fmhy"
+    },
+    {
+      "domain": "transfr.me",
+      "source": "fmhy"
+    },
+    {
+      "domain": "transmissionbt.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "triahgames.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "tricotism.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "tube.cadence.moe",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "tubitv.com",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "tunnl.to",
+      "source": "fmhy"
+    },
+    {
+      "domain": "tvsboy.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "tvshows.ac",
+      "source": "fmhy"
+    },
+    {
+      "domain": "tvshows4mobile.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "twingate.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "udrop.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ufile.io",
+      "source": "fmhy"
+    },
+    {
+      "domain": "uindex.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "un4seen.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "undergroundgames.net",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "unglue.it",
+      "source": "fmhy"
+    },
+    {
+      "domain": "uniquestream.net",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "universalmediaserver.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "unpackerr.zip",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "unrar.online",
+      "source": "fmhy"
+    },
+    {
+      "domain": "unrealircd.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "unzip-online.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "up-4ever.net",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "up2store.de",
+      "source": "fmhy"
+    },
+    {
+      "domain": "update.greasyfork.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "upload.adminforge.de",
+      "source": "fmhy"
+    },
+    {
+      "domain": "upload.bg",
+      "source": "fmhy"
+    },
+    {
+      "domain": "uploadnow.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "upstream.to",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "uptodown.com",
+      "source": "wiki/mobile"
+    },
+    {
+      "domain": "upzur.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "uztracker.me",
+      "source": "fmhy"
+    },
+    {
+      "domain": "v1.gostreameast.link",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "v2.hysteria.network",
+      "source": "fmhy"
+    },
+    {
+      "domain": "v2nodes.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "vdwn.cloud",
+      "source": "fmhy"
+    },
+    {
+      "domain": "vetusware.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "vfxmed.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "vgmdb.net",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "vgmusic.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "vhstaperepacks.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "videolan.org",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "videy.co",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "vidoza.net",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "vidplay.top",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "vidyard.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "vikingfile.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "vimm.net",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "virgil.samidy.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "vita3k.github.io",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "vivarium.su",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "vknext.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "vkvideo.ru",
+      "source": "fmhy"
+    },
+    {
+      "domain": "voe.sx",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "vpn.fail",
+      "source": "fmhy"
+    },
+    {
+      "domain": "vpn.techlore.tech",
+      "source": "fmhy"
+    },
+    {
+      "domain": "vpnjantit.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "vuflix.co",
+      "source": "fmhy"
+    },
+    {
+      "domain": "vyla.cc",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "wallabag.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "wand.com",
+      "source": "wiki/games",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "warez-chan.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "warezbook.org",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "warezload.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "watch.cinewave.qzz.io",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "watch.corsflix.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "watch.spencerdevs.xyz",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "watch.typetype.video",
+      "source": "fmhy"
+    },
+    {
+      "domain": "watchanimez.me",
+      "source": "fmhy"
+    },
+    {
+      "domain": "wco.tv",
+      "source": "fmhy"
+    },
+    {
+      "domain": "wcofun.org",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "web.ligaudio.ru",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "web.localsend.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "web.stremio.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "webdrop.space",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "webextension.org",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "webmshare.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "webtor.io",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "webtorrent.io",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "webwormhole.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "webwormhole.io",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "weebcentral.com",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "welib.org",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "wgdashboard.dev",
+      "source": "fmhy"
+    },
+    {
+      "domain": "wgtunnel.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "wiki.archiveteam.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "wikimedia.org",
+      "source": "seed"
+    },
+    {
+      "domain": "wikipedia.org",
+      "source": "seed"
+    },
+    {
+      "domain": "willowmovies.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "win-rar.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "win7games.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "windscribe.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "winscp.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "wireguard.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "wiresock.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "wiztorrent.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "wjungle.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "workupload.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "worldfree4u.expert",
+      "source": "fmhy"
+    },
+    {
+      "domain": "worldscinema.org",
+      "source": "wiki/movies_and_tv",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "worldsrc.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "wormhole.app",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "wowroms.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "wuxia.click",
+      "source": "fmhy"
+    },
+    {
+      "domain": "www7.iplusfree.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "xdmovies.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "xemu.app",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "xenia.jp",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "xkcd-search.typesense.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "xkcd.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "xmanagerapp.com",
+      "source": "wiki/mobile",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "xprm.net",
+      "source": "fmhy"
+    },
+    {
+      "domain": "xrel.to",
+      "source": "wiki/all_purpose"
+    },
+    {
+      "domain": "xtremedownloadmanager.com",
+      "source": "wiki/tools",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "y0urd34th.github.io",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "yasir252.com",
+      "source": "wiki/software"
+    },
+    {
+      "domain": "yenime.net",
+      "source": "wiki/anime"
+    },
+    {
+      "domain": "yesmovies.ag",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "yifymovies.xyz",
+      "source": "fmhy"
+    },
+    {
+      "domain": "youplex.cc",
+      "source": "fmhy"
+    },
+    {
+      "domain": "yout-ube.com",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "yoyomovies.net",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "ytdn.netlify.app",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "ytiz.xyz",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "ytmdl.deepjyoti30.dev",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "ytmp3hub.com",
+      "source": "wiki/music"
+    },
+    {
+      "domain": "yts.gg",
+      "source": "fmhy"
+    },
+    {
+      "domain": "yts.lt",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "ytsproxies.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "yumemi.moe",
+      "source": "wiki/books"
+    },
+    {
+      "domain": "z-lib.gd",
+      "source": "wiki/books",
+      "note": "GOAT status"
+    },
+    {
+      "domain": "z-o-o-m.eu",
+      "source": "fmhy"
+    },
+    {
+      "domain": "z3.fm",
+      "source": "fmhy"
+    },
+    {
+      "domain": "zeigames.com",
+      "source": "wiki/games"
+    },
+    {
+      "domain": "zerofs.link",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "zerotier.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "zetmoon.live",
+      "source": "fmhy"
+    },
+    {
+      "domain": "ziperto.com",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "zipware.org",
+      "source": "wiki/tools"
+    },
+    {
+      "domain": "zipyshare.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "zombs-lair.com",
+      "source": "fmhy"
+    },
+    {
+      "domain": "zophar.net",
+      "source": "wiki/emulators"
+    },
+    {
+      "domain": "zstream.mov",
+      "source": "wiki/movies_and_tv"
+    },
+    {
+      "domain": "zvu4it.org",
+      "source": "fmhy"
+    },
+    {
+      "domain": "zxpinstaller.com",
+      "source": "fmhy"
+    }
+  ],
+  "disputed": [
+    {
+      "domain": "1377x.to",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone",
+      "note": "Particularly avoided by the pirate community"
+    },
+    {
+      "domain": "elamigos-games.net",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone"
+    },
+    {
+      "domain": "elamigosweb.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone"
+    },
+    {
+      "domain": "kickasstorrents.to",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone"
+    },
+    {
+      "domain": "rarbg.club",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone",
+      "note": "Particularly avoided by the pirate community"
+    },
+    {
+      "domain": "rargb.to",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone",
+      "note": "Particularly avoided by the pirate community"
+    },
+    {
+      "domain": "soap2day.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone",
+      "note": "Brand Soap2day: every domain is a fake clone"
+    },
+    {
+      "domain": "therarbg.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone",
+      "note": "Particularly avoided by the pirate community"
+    },
+    {
+      "domain": "torrentlite.org",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone",
+      "note": "Particularly avoided by the pirate community"
+    },
+    {
+      "domain": "vegamovies.ist",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone"
+    },
+    {
+      "domain": "yts.mx",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone"
+    },
+    {
+      "domain": "zlibrary.to",
+      "source": "wiki/unsafe-sites",
+      "reason": "Fake clone"
+    }
+  ],
+  "malware": [
+    {
+      "domain": "aimhaven.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "allpcworld.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "app-valley.vip",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "apunkagames.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "blackboxrepacke.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "coolrom.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware",
+      "note": "Brand CoolROM: every domain injects malware"
+    },
+    {
+      "domain": "crackedfully.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "crohasit.net",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "crotorrents.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "descargagame.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "empresstorrents.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "ftuapps.dev",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware",
+      "note": "Particularly avoided by the pirate community"
+    },
+    {
+      "domain": "game3rb.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "gamefabrique.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "gamepciso.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "gamestorrents.fm",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "getintopc.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware",
+      "note": "Particularly avoided by the pirate community"
+    },
+    {
+      "domain": "gogunlocked.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "haxnode.net",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "haxpc.net",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "igg-games.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware",
+      "note": "Particularly avoided by the pirate community"
+    },
+    {
+      "domain": "karanpc.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "kolompc.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "nexus-games.net",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "nosteamgames.ro",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "oceansofgamess.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "portable4pc.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "qoob.name",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "s0ft4pc.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "sadeempc.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "sampledrive.in",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "steam-repacks.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "steamtools.net",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "steamunlocked.net",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware",
+      "note": "Particularly avoided by the pirate community"
+    },
+    {
+      "domain": "thepiratebay.org",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "tutubox.io",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "vfxdownload.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "vfxdownloads.net",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "watchsomuch.to",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "wifi4games.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    },
+    {
+      "domain": "yasdl.com",
+      "source": "wiki/unsafe-sites",
+      "reason": "Unethical conduct: injection of insidious malware"
+    }
+  ]
 }
