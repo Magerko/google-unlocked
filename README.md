@@ -320,3 +320,7 @@ npm run build
 Проект основан на [Ibit-to/google-unlocked](https://github.com/Ibit-to/google-unlocked). Модели и параметры распознавания происходят из [Free AI ReCaptcha Solver by Raptor](https://github.com/CaptchaRaptor/captchaplugin); их лицензия MIT сохранена в [native/models/LICENSE](native/models/LICENSE).
 
 Спасибо [Stintik-123](https://github.com/Stintik-123) за рейтинг сайтов и английский перевод (PR #1).
+
+## Лицензия
+
+[MIT](LICENSE). Модели распознавания — под своей лицензией MIT, см. [native/models/LICENSE](native/models/LICENSE).

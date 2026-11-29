@@ -320,3 +320,7 @@ The `dist/` builds, the dependencies, the virtual environment and the machine se
 The project is based on [Ibit-to/google-unlocked](https://github.com/Ibit-to/google-unlocked). The models and the recognition settings come from [Free AI ReCaptcha Solver by Raptor](https://github.com/CaptchaRaptor/captchaplugin); their MIT license is kept in [native/models/LICENSE](native/models/LICENSE).
 
 Thanks to [Stintik-123](https://github.com/Stintik-123) for the site rating and the English translation (PR #1).
+
+## License
+
+[MIT](LICENSE). The recognition models have their own MIT license, see [native/models/LICENSE](native/models/LICENSE).
