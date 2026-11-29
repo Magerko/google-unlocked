@@ -2,7 +2,7 @@
   'use strict';
   const api = globalThis.browser ?? chrome;
 
-  // The project ships in Russian; the user can switch the interface to English at any time.
+  // The project ships in Russian; the interface can be switched to Ukrainian or English at any time.
   const DEFAULT_LANG = 'ru';
 
   const I18N = {
@@ -26,6 +26,27 @@
       malware: 'Малварь',
       saveTrust: 'Сохранить список',
       hide: 'Скрывать спорные сайты и малварь в результатах',
+    },
+    uk: {
+      lang: 'Мова інтерфейсу',
+      hint: 'Необов’язково. З токеном дослідника Lumen розширення запитує скарги напряму (ліміт 60 за хвилину, без погодинного) і показує повні URL.',
+      label: 'Токен Lumen',
+      save: 'Зберегти',
+      saved: 'Збережено',
+      link: 'Отримати токен на lumendatabase.org',
+      autoCaptcha: 'Автоматично вирішувати reCAPTCHA Lumen локальними моделями',
+      extensionNote: 'Один раз встановіть локальний обробник командою з README. ID цього розширення:',
+      testModels: 'Перевірити моделі',
+      modelsLoading: 'Завантаження моделей…',
+      modelsOk: 'Обидві моделі готові до роботи',
+      modelsFailed: 'Не вдалося перевірити моделі:',
+      trustLegend: 'Рейтинг сайтів',
+      trustHint: 'Сайти з репозиторію отримують рейтинг і сортуються: спочатку довірені, потім неперевірені, потім спірні та малвар. Додайте свої домени — вони мають пріоритет над спільним списком.',
+      trusted: 'Довірені',
+      disputed: 'Спірні',
+      malware: 'Малвар',
+      saveTrust: 'Зберегти список',
+      hide: 'Ховати спірні сайти та малвар у результатах',
     },
     en: {
       lang: 'Interface language',

@@ -170,6 +170,8 @@ test('strings: Russian is the default, English is selectable', () => {
   assert.strictEqual(core.strings(undefined).title, 'Сайты, удалённые из выдачи по жалобам DMCA');
   assert.strictEqual(core.strings('en').title, 'Sites removed from results by DMCA complaints');
   assert.strictEqual(core.strings('ru').title, 'Сайты, удалённые из выдачи по жалобам DMCA');
+  assert.strictEqual(core.strings('uk').title, 'Сайти, видалені з видачі за скаргами DMCA');
+  assert.strictEqual(core.strings('uk-UA').trusted, 'довірений');
 });
 
 test('run: the chosen interface language is used for the block', async () => {

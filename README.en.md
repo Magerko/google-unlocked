@@ -95,7 +95,7 @@ If the results page has no notice links, the extension adds nothing.
 
 A [Lumen researcher token](https://lumendatabase.org/pages/researchers#key) is optional: without it you get domains and URL counts, with it the extension queries the API directly and shows full URLs of removed pages. The token is entered in the settings; if it is rejected, the regular tab-based loading is used.
 
-The interface language is Russian by default and can be switched to English in the settings; the choice applies to the settings page and to the block in the results.
+The interface language is Russian by default and can be switched to English or Ukrainian in the settings; the choice applies to the settings page and to the block in the results.
 
 ## Site rating
 
