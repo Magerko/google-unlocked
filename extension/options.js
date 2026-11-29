@@ -54,7 +54,7 @@
   $('trusted-label').textContent = TT.trusted;
   $('untrusted-label').textContent = TT.untrusted;
   $('save-trust').textContent = TT.save;
-  $('hide-untrusted').closest('label').firstChild.textContent = ' ' + TT.hide;
+  $('hide-untrusted-label').textContent = TT.hide;
 
   api.storage.local.get(['userTrusted', 'userUntrusted', 'hideUntrusted']).then((o) => {
     $('trusted').value = (o.userTrusted || []).join('\n');
