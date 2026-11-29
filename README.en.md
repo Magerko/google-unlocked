@@ -10,7 +10,7 @@ For reCAPTCHA v2 on Lumen there is automatic solving with local ONNX models. The
 
 - For building: Node.js 20+ and npm.
 - For local captcha solving: Windows 10/11, Python 3.12 and Windows PowerShell 5.1.
-- Firefox 128+ or a current Chrome / Edge.
+- Firefox 140+ or a current Chrome / Edge.
 
 The extension works without the local handler too, but then the captcha has to be solved by hand. The handler installer targets Windows.
 
