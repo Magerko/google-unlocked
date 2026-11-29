@@ -38,7 +38,7 @@ $firefoxManifest = Join-Path $nativeRoot 'firefox-host.json'
 $chromeData = $base.Clone()
 $chromeData.allowed_origins = @("chrome-extension://$ExtensionId/")
 $firefoxData = $base.Clone()
-$firefoxData.allowed_extensions = @('google-unlocked@local')
+$firefoxData.allowed_extensions = @('google-unlocked@magerko')
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 [IO.File]::WriteAllText($chromeManifest, ($chromeData | ConvertTo-Json), $utf8)
 [IO.File]::WriteAllText($firefoxManifest, ($firefoxData | ConvertTo-Json), $utf8)

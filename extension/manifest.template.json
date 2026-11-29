@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Google Unlocked",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Shows domains removed from Google results by DMCA complaints, using the Lumen database.",
   "icons": {
     "16": "16.png",
@@ -54,7 +54,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "google-unlocked@local",
+      "id": "google-unlocked@magerko",
       "strict_min_version": "128.0",
       "data_collection_permissions": {
         "required": [

@@ -20,7 +20,7 @@ Google hides some results because of DMCA complaints, and in some result pages i
 
 ## Download and install
 
-All files are on the [Releases](https://github.com/Magerko/google-unlocked/releases) page. `<version>` in a file name stands for the version number, for example `2.4.0`.
+All files are on the [Releases](https://github.com/Magerko/google-unlocked/releases) page. `<version>` in a file name stands for the version number, for example `2.4.1`.
 
 | Browser | File | How to install |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ An unsigned `.xpi` only installs in Nightly / Developer Edition with signature c
 
 4. The signed file appears in `dist/signed/` and installs into regular Firefox via `about:addons` without changing any settings.
 
-The `--channel unlisted` flag means self-distribution (Self-distributed), not listing in the AMO catalog. The `google-unlocked@local` ID is preserved, so the local captcha handler keeps working.
+The `--channel unlisted` flag means self-distribution (Self-distributed), not listing in the AMO catalog. The `google-unlocked@magerko` ID is preserved, so the local captcha handler keeps working.
 
 To install the `.xpi` in Nightly as a permanent extension:
 
@@ -107,7 +107,7 @@ To install the `.xpi` in Nightly as a permanent extension:
    Nightly and Developer Edition allow unsigned extensions; regular Firefox does not.
 3. Open `about:addons` → gear icon → **"Install Add-on From File…"** → select the `.xpi`.
 
-The extension keeps the ID `google-unlocked@local`, so the local captcha handler keeps working. Building the `.xpi` needs no Mozilla signing.
+The extension keeps the ID `google-unlocked@magerko`, so the local captcha handler keeps working. Building the `.xpi` needs no Mozilla signing.
 
 For Chrome unpack `google-unlocked-<version>-chrome.zip` and load the folder as an unpacked extension.
 
@@ -279,7 +279,7 @@ All DOM output is built with `createElement` / `textContent` / `setAttribute`, w
 
 For Firefox errors open `about:debugging` → Google Unlocked → **"Inspect"** → **"Console"**. In Chrome / Edge open the extensions page and the console of the Google Unlocked service worker.
 
-The ID of the stock Chrome / Edge build is `mifgnjonedpicacfieeabbfpffednjif`. If your ID differs, pass it to the installer with `-ExtensionId YOUR_ID`. Firefox uses `google-unlocked@local`.
+The ID of the stock Chrome / Edge build is `mifgnjonedpicacfieeabbfpffednjif`. If your ID differs, pass it to the installer with `-ExtensionId YOUR_ID`. Firefox uses `google-unlocked@magerko`.
 
 ## Updates and checks
 

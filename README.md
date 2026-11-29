@@ -20,7 +20,7 @@ Google скрывает часть результатов по жалобам DM
 
 ## Скачать и поставить
 
-Все файлы лежат на странице [Releases](https://github.com/Magerko/google-unlocked/releases). Вместо `<версия>` в имени файла стоит номер версии, например `2.4.0`.
+Все файлы лежат на странице [Releases](https://github.com/Magerko/google-unlocked/releases). Вместо `<версия>` в имени файла стоит номер версии, например `2.4.1`.
 
 | Браузер | Файл | Как поставить |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ npm run build
 
 4. Готовый подписанный файл появится в `dist/signed/` и ставится в обычный Firefox через `about:addons` без изменения настроек.
 
-Ключ `--channel unlisted` означает самостоятельное распространение (Self-distributed), а не публикацию в каталоге AMO. ID `google-unlocked@local` сохраняется, поэтому локальный обработчик капчи продолжает работать.
+Ключ `--channel unlisted` означает самостоятельное распространение (Self-distributed), а не публикацию в каталоге AMO. ID `google-unlocked@magerko` сохраняется, поэтому локальный обработчик капчи продолжает работать.
 
 Чтобы поставить `.xpi` в Nightly как постоянное расширение:
 
@@ -107,7 +107,7 @@ npm run build
    Nightly и Developer Edition разрешают неподписанные расширения; обычный Firefox — нет.
 3. Откройте `about:addons` → иконка шестерёнки → **«Установить дополнение из файла…»** → выберите `.xpi`.
 
-Расширение сохранит ID `google-unlocked@local`, поэтому локальный обработчик капчи продолжит работать. Сборка `.xpi` не требует подписи Mozilla.
+Расширение сохранит ID `google-unlocked@magerko`, поэтому локальный обработчик капчи продолжит работать. Сборка `.xpi` не требует подписи Mozilla.
 
 Для Chrome распакуйте `google-unlocked-<версия>-chrome.zip` и загрузите папку как распакованное расширение.
 
@@ -279,7 +279,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\native\install.ps1 -Py
 
 Для ошибок Firefox откройте `about:debugging` → Google Unlocked → **«Исследовать»** → **«Консоль»**. В Chrome / Edge откройте страницу расширений и консоль service worker Google Unlocked.
 
-ID штатной сборки Chrome / Edge: `mifgnjonedpicacfieeabbfpffednjif`. Если ваш ID отличается, передайте его установщику параметром `-ExtensionId ВАШ_ID`. Firefox использует `google-unlocked@local`.
+ID штатной сборки Chrome / Edge: `mifgnjonedpicacfieeabbfpffednjif`. Если ваш ID отличается, передайте его установщику параметром `-ExtensionId ВАШ_ID`. Firefox использует `google-unlocked@magerko`.
 
 ## Обновление и проверки
 
