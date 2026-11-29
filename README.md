@@ -2,6 +2,8 @@
 
 Расширение для Firefox, Chrome и Edge. Показывает в Google домены, удалённые из выдачи по жалобам DMCA: читает ссылки на жалобы Lumen, собирает домены и добавляет ссылки для поиска по каждому сайту. Результаты сохраняются в кэше на 30 дней.
 
+[![Скачивания](https://img.shields.io/github/downloads/Magerko/google-unlocked/total?label=%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F&color=4caf50)](https://github.com/Magerko/google-unlocked/releases)
+[![Версия](https://img.shields.io/github/v/release/Magerko/google-unlocked?label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=ff9800)](https://github.com/Magerko/google-unlocked/releases/latest)
 [![Звёзды](https://img.shields.io/github/stars/Magerko/google-unlocked?style=flat&label=%D0%B7%D0%B2%D1%91%D0%B7%D0%B4%D1%8B&color=ff9800)](https://github.com/Magerko/google-unlocked/stargazers)
 [![Форки](https://img.shields.io/github/forks/Magerko/google-unlocked?style=flat&label=%D1%84%D0%BE%D1%80%D0%BA%D0%B8&color=4caf50)](https://github.com/Magerko/google-unlocked/forks)
 [![Обновлено](https://img.shields.io/github/last-commit/Magerko/google-unlocked?label=%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BE&color=607d8b)](https://github.com/Magerko/google-unlocked/commits/main)
