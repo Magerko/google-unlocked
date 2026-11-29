@@ -2,6 +2,14 @@
 
 Расширение для Firefox, Chrome и Edge. Показывает в Google домены, удалённые из выдачи по жалобам DMCA: читает ссылки на жалобы Lumen, собирает домены и добавляет ссылки для поиска по каждому сайту. Результаты сохраняются в кэше на 30 дней.
 
+[![Звёзды](https://img.shields.io/github/stars/Magerko/google-unlocked?style=flat&label=%D0%B7%D0%B2%D1%91%D0%B7%D0%B4%D1%8B&color=ff9800)](https://github.com/Magerko/google-unlocked/stargazers)
+[![Форки](https://img.shields.io/github/forks/Magerko/google-unlocked?style=flat&label=%D1%84%D0%BE%D1%80%D0%BA%D0%B8&color=4caf50)](https://github.com/Magerko/google-unlocked/forks)
+[![Обновлено](https://img.shields.io/github/last-commit/Magerko/google-unlocked?label=%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BE&color=607d8b)](https://github.com/Magerko/google-unlocked/commits/main)
+![Firefox 128+, Chrome, Edge](https://img.shields.io/badge/Firefox%20128%2B%20%7C%20Chrome%20%7C%20Edge-0078d4)
+[![Telegram](https://img.shields.io/badge/Telegram-%40magerdev1-26A5E4?logo=telegram&logoColor=white)](https://t.me/magerdev1)
+
+Новости и обновления — в Telegram-канале [@magerdev1](https://t.me/magerdev1).
+
 Для reCAPTCHA v2 на Lumen есть автоматическое решение локальными ONNX-моделями. Модели входят в репозиторий; платные сервисы и ключи для распознавания не нужны.
 
 ## Требования
