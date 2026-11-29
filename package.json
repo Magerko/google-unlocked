@@ -1,10 +1,13 @@
 {
   "name": "google-unlocked",
-  "version": "2.0.0",
+  "version": "2.3.0",
   "private": true,
+  "license": "MIT",
   "type": "commonjs",
   "scripts": {
     "build": "node build.mjs",
+    "build:artifacts": "node build.mjs && node build-artifacts.mjs",
+    "build:xpi": "node build.mjs && node build-artifacts.mjs",
     "test": "node --test test/*.test.js"
   },
   "devDependencies": {

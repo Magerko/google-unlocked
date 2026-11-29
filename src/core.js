@@ -2,6 +2,8 @@
   'use strict';
 
   const BLOCK_ID = 'google-unlocked-block';
+  // Base rating of sites. The build replaces this object with the contents of src/trusted-sites.json.
+  const TRUSTED_BASE = /* __TRUSTED_BASE__ */ { sources: {}, brands: [], trusted: [], disputed: [], malware: [] };
   const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
   const CACHE_PREFIX = 'gu:notice:';
   const COLLAPSED_LIMIT = 30;
@@ -30,6 +32,12 @@
       retry: 'Повторить',
       showAll: (n) => `Показать все (${n})`,
       showLess: 'Свернуть',
+      trusted: 'доверенный',
+      unverified: 'непроверенный',
+      disputed: 'спорный',
+      malware: 'малварь',
+      source: 'Источник',
+      noSource: 'источник не указан',
     },
     uk: {
       title: 'Сайти, видалені з видачі за скаргами DMCA',
@@ -50,6 +58,12 @@
       retry: 'Повторити',
       showAll: (n) => `Показати всі (${n})`,
       showLess: 'Згорнути',
+      trusted: 'довірений',
+      unverified: 'неперевірений',
+      disputed: 'спірний',
+      malware: 'малвар',
+      source: 'Джерело',
+      noSource: 'джерело не вказано',
     },
     en: {
       title: 'Sites removed from results by DMCA complaints',
@@ -70,6 +84,12 @@
       retry: 'Retry',
       showAll: (n) => `Show all (${n})`,
       showLess: 'Show less',
+      trusted: 'trusted',
+      unverified: 'unverified',
+      disputed: 'disputed',
+      malware: 'malware',
+      source: 'Source',
+      noSource: 'no source given',
     },
   };
 
@@ -138,7 +158,9 @@
     const l = String(lang || '').toLowerCase();
     if (l.startsWith('ru')) return STRINGS.ru;
     if (l.startsWith('uk')) return STRINGS.uk;
-    return STRINGS.en;
+    if (l.startsWith('en')) return STRINGS.en;
+    // Russian is the default language of the project.
+    return STRINGS.ru;
   }
 
   function findNoticeIds(doc) {
@@ -218,6 +240,77 @@
     return domain.replace(/^\*\./, '');
   }
 
+  // Rating levels, from the safest to the most dangerous.
+  const TRUST_LEVELS = ['trusted', 'unverified', 'disputed', 'malware'];
+  const TRUST_RANK = { trusted: 0, unverified: 1, disputed: 2, malware: 3 };
+
+  function normalizeDomain(domain) {
+    return String(domain || '').trim().toLowerCase().replace(/^\*\./, '').replace(/\.+$/, '');
+  }
+
+  // A list entry is either a plain domain string (user lists) or an object
+  // { domain, source, reason, note } taken from the community base list.
+  function entryDomain(entry) {
+    if (entry && typeof entry === 'object') return normalizeDomain(entry.domain);
+    return normalizeDomain(entry);
+  }
+
+  // A list entry matches the domain itself and any of its subdomains.
+  function matchesList(domain, list) {
+    const d = normalizeDomain(domain);
+    if (!d) return false;
+    for (const raw of list || []) {
+      const entry = entryDomain(raw);
+      if (!entry) continue;
+      if (d === entry || d.endsWith('.' + entry)) return true;
+    }
+    return false;
+  }
+
+  // The entry that decided the rating, so the badge can show where it came from.
+  function trustEntry(domain, trust) {
+    const t = trust || {};
+    const sources = [t.user || {}, t.base || {}];
+    for (const src of sources) {
+      for (const level of ['malware', 'disputed', 'trusted']) {
+        for (const raw of src[level] || []) {
+          const entry = entryDomain(raw);
+          if (!entry) continue;
+          const d = normalizeDomain(domain);
+          if (d === entry || d.endsWith('.' + entry)) {
+            return { level, entry: raw && typeof raw === 'object' ? raw : { domain: entry } };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  // User entries win over the base list, so a user can override any built-in mark.
+  // Inside one source the more dangerous mark wins.
+  function trustStatus(domain, trust) {
+    const found = trustEntry(domain, trust);
+    return found ? found.level : 'unverified';
+  }
+
+  // Where the verdict comes from: source title, date and reason.
+  function trustSource(domain, trust) {
+    const found = trustEntry(domain, trust);
+    if (!found) return null;
+    const entry = found.entry;
+    const src = (trust && trust.base && trust.base.sources) || {};
+    const meta = entry.source ? src[entry.source] : null;
+    return {
+      level: found.level,
+      source: entry.source || null,
+      title: meta ? meta.title : null,
+      url: meta ? meta.url : null,
+      date: meta ? meta.date : null,
+      reason: entry.reason || null,
+      note: entry.note || null,
+    };
+  }
+
   function buildSiteSearchUrl(loc, domain) {
     const base = new URL(loc.href);
     const q = base.searchParams.get('q') || '';
@@ -241,6 +334,14 @@
 
   const BORDER = '1px solid color-mix(in srgb, currentColor 25%, transparent)';
   const MUTED = 'opacity:.7;';
+
+  // Badge colours per rating level. Green is safe, red is dangerous.
+  const TRUST_COLORS = {
+    trusted: { color: '#1a7f37', border: '#1a7f37' },
+    unverified: { color: '#6e7781', border: '#6e7781' },
+    disputed: { color: '#9a6700', border: '#9a6700' },
+    malware: { color: '#cf222e', border: '#cf222e' },
+  };
 
   function findInsertion(doc) {
     const botstuff = doc.getElementById('botstuff');
@@ -355,10 +456,16 @@
       }
 
       const rows = aggregate(ids.map((id) => results.get(id)).filter(Boolean));
+      const trust = opts.trust || {};
+      const hideUnsafe = opts.hideUnsafe === true;
       if (!rows.length && status === 'done') {
         block.appendChild(el(doc, 'div', { style: MUTED, text: t.empty }));
       }
-      const shown = expanded ? rows : rows.slice(0, COLLAPSED_LIMIT);
+      // Safer sites come first, then the ones we know nothing about.
+      const rated = rows.map((r) => ({ row: r, level: trustStatus(r.domain, trust) }));
+      rated.sort((a, b) => TRUST_RANK[a.level] - TRUST_RANK[b.level] || b.row.count - a.row.count || a.row.domain.localeCompare(b.row.domain));
+      const visible = hideUnsafe ? rated.filter((r) => r.level === 'trusted' || r.level === 'unverified').map((r) => r.row) : rated.map((r) => r.row);
+      const shown = expanded ? visible : visible.slice(0, COLLAPSED_LIMIT);
       const list = el(doc, 'ul', { style: 'list-style:none;margin:0;padding:0;' });
       for (const row of shown) {
         const li = el(doc, 'li', { style: 'display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:2px 0;' });
@@ -366,6 +473,21 @@
         const a = el(doc, 'a', { href, target: '_blank', rel: 'noopener noreferrer', style: 'color:inherit;font-weight:600;text-decoration:underline;', text: row.domain });
         if (row.descriptions.length) a.setAttribute('title', row.descriptions.slice(0, 10).join('\n'));
         li.appendChild(a);
+        const mark = trustStatus(row.domain, trust);
+        const badge = el(doc, 'span', {
+          style: 'font-size:12px;border:1px solid ' + TRUST_COLORS[mark].border + ';color:' + TRUST_COLORS[mark].color + ';border-radius:4px;padding:0 5px;',
+          text: t[mark],
+        });
+        // The badge shows where the verdict comes from: source, its date and the reason.
+        const info = trustSource(row.domain, trust);
+        if (info) {
+          const parts = [];
+          if (info.title) parts.push(info.title + (info.date ? ' (' + info.date + ')' : ''));
+          if (info.reason) parts.push(info.reason);
+          if (info.note) parts.push(info.note);
+          badge.setAttribute('title', parts.join(' — ') || t.noSource);
+        }
+        li.appendChild(badge);
         if (row.urls.length) {
           const toggle = button(t.urls(row.count), () => {
             if (openDomains.has(row.domain)) openDomains.delete(row.domain);
@@ -392,8 +514,8 @@
         list.appendChild(li);
       }
       block.appendChild(list);
-      if (rows.length > COLLAPSED_LIMIT) {
-        block.appendChild(button(expanded ? t.showLess : t.showAll(rows.length), () => {
+      if (visible.length > COLLAPSED_LIMIT) {
+        block.appendChild(button(expanded ? t.showLess : t.showAll(visible.length), () => {
           expanded = !expanded;
           render();
         }));
@@ -572,7 +694,7 @@
     };
   }
 
-  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, detectGate, parseNotice, aggregate, buildSiteSearchUrl, run, strings, BLOCK_ID };
+  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, detectGate, parseNotice, aggregate, buildSiteSearchUrl, run, strings, trustStatus, trustSource, matchesList, normalizeDomain, TRUSTED_BASE, TRUST_LEVELS, BLOCK_ID };
   globalThis.GoogleUnlocked = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

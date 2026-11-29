@@ -6,22 +6,49 @@
 <style>
   body { font: 14px/1.5 system-ui, sans-serif; max-width: 520px; margin: 24px; }
   input { width: 100%; box-sizing: border-box; padding: 6px; margin: 6px 0; }
+  textarea { width: 100%; box-sizing: border-box; padding: 6px; margin: 6px 0; min-height: 90px; font: 13px/1.5 ui-monospace, monospace; }
   button { padding: 6px 14px; }
   #status { margin-left: 10px; opacity: .7; }
+  fieldset { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 6px; margin: 12px 0; }
+  legend { padding: 0 6px; opacity: .8; }
+  .hint { opacity: .7; font-size: 12px; }
+  select { padding: 4px; margin: 6px 0; }
+  .lang { display: flex; align-items: center; gap: 8px; }
 </style>
 </head>
 <body>
 <h2>Google Unlocked</h2>
+<p class="lang">
+  <label id="lang-label" for="lang"></label>
+  <select id="lang">
+    <option value="ru">Русский</option>
+    <option value="en">English</option>
+  </select>
+</p>
+<hr>
 <p id="hint"></p>
 <label id="label" for="token"></label>
 <input id="token" type="password" autocomplete="off" spellcheck="false">
 <button id="save" type="button"></button><span id="status"></span>
 <p><a id="link" href="https://lumendatabase.org/pages/researchers#key" target="_blank" rel="noopener noreferrer"></a></p>
 <hr>
-<label><input id="auto-captcha" type="checkbox" style="width:auto"> Автоматически решать reCAPTCHA Lumen локальными моделями</label>
-<p>Один раз установите локальный обработчик командой из README. ID этого расширения: <code id="extension-id"></code></p>
-<button id="test-models" type="button">Проверить модели</button>
+<label><input id="auto-captcha" type="checkbox" style="width:auto"> <span id="auto-captcha-label"></span></label>
+<p id="extension-note"></p>
+<button id="test-models" type="button"></button>
 <p id="model-status" role="status"></p>
+<hr>
+<fieldset>
+  <legend id="trust-legend"></legend>
+  <p class="hint" id="trust-hint"></p>
+  <label id="trusted-label" for="trusted"></label>
+  <textarea id="trusted" spellcheck="false" placeholder="example.com"></textarea>
+  <label id="disputed-label" for="disputed"></label>
+  <textarea id="disputed" spellcheck="false" placeholder="dubious.example.org"></textarea>
+  <label id="malware-label" for="malware"></label>
+  <textarea id="malware" spellcheck="false" placeholder="bad.example.net"></textarea>
+  <button id="save-trust" type="button"></button><span id="trust-status" role="status"></span>
+  <p><label><input id="hide-unsafe" type="checkbox" style="width:auto"> <span id="hide-unsafe-label"></span></label></p>
+</fieldset>
 <script src="options.js"></script>
 </body>
 </html>

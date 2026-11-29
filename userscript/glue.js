@@ -19,4 +19,22 @@ const storage = {
   },
 };
 
-globalThis.GoogleUnlocked.run({ document, location, fetchNotice, storage });
+// The base list is inlined into core.js at build time; users can add their own lists.
+async function loadTrust() {
+  const trusted = (await storage.get('userTrusted')) || [];
+  const disputed = (await storage.get('userDisputed')) || [];
+  const malware = (await storage.get('userMalware')) || [];
+  return {
+    trust: {
+      base: globalThis.GoogleUnlocked.TRUSTED_BASE,
+      user: { trusted, disputed, malware },
+    },
+    hideUnsafe: (await storage.get('hideUnsafe')) === true,
+    // The interface language wins over the language of the page. Russian is the default.
+    language: (await storage.get('lang')) || 'ru',
+  };
+}
+
+loadTrust().then(({ trust, hideUnsafe, language }) => {
+  globalThis.GoogleUnlocked.run({ document, location, fetchNotice, storage, trust, hideUnsafe, language });
+});
