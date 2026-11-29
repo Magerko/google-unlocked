@@ -30,9 +30,11 @@ async function loadTrust() {
       user: { trusted, disputed, malware },
     },
     hideUnsafe: (await storage.get('hideUnsafe')) === true,
+    // The interface language wins over the language of the page. Russian is the default.
+    language: (await storage.get('lang')) || 'ru',
   };
 }
 
-loadTrust().then(({ trust, hideUnsafe }) => {
-  globalThis.GoogleUnlocked.run({ document, location, fetchNotice, storage, trust, hideUnsafe });
+loadTrust().then(({ trust, hideUnsafe, language }) => {
+  globalThis.GoogleUnlocked.run({ document, location, fetchNotice, storage, trust, hideUnsafe, language });
 });

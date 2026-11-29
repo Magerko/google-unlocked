@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Google Unlocked
 // @namespace    https://github.com/Ibit-to/google-unlocked
-// @version      2.2.0
+// @version      2.3.0
 // @description  Shows domains removed from Google results by DMCA complaints, using the Lumen database.
 // @license      MIT
 // __MATCHES__

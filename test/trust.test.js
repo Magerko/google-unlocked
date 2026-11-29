@@ -163,6 +163,31 @@ test('run: the badge title shows the source of the verdict', async () => {
   assert.ok(bad.getAttribute('title').includes('Fake clone'), 'reason is missing');
 });
 
+test('strings: Russian is the default, English is selectable', () => {
+  assert.strictEqual(core.strings('').title, 'Сайты, удалённые из выдачи по жалобам DMCA');
+  assert.strictEqual(core.strings(undefined).title, 'Сайты, удалённые из выдачи по жалобам DMCA');
+  assert.strictEqual(core.strings('en').title, 'Sites removed from results by DMCA complaints');
+  assert.strictEqual(core.strings('ru').title, 'Сайты, удалённые из выдачи по жалобам DMCA');
+});
+
+test('run: the chosen interface language is used for the block', async () => {
+  const { document } = parseHTML(fx('serp.html'));
+  const storage = { get: async () => null, set: async () => {} };
+  await core.run({
+    document,
+    location: { href: 'https://www.google.com/search?q=wick' },
+    fetchNotice: async () => ({ status: 200, url: 'x', html: fx('notice.html') }),
+    storage,
+    sleep: async () => {},
+    DOMParser,
+    trust: { base: { trusted: [], disputed: [], malware: [] }, user: { trusted: [], disputed: [], malware: [] } },
+    language: 'en',
+  });
+  const text = document.getElementById(core.BLOCK_ID).textContent;
+  assert.ok(text.includes('Sites removed from results by DMCA complaints'), 'English title is missing');
+  assert.ok(!text.includes('Сайты, удалённые'), 'Russian title leaked into the English block');
+});
+
 test('run: hideUnsafe removes disputed and malware domains', async () => {
   const { document } = parseHTML(fx('serp.html'));
   const storage = { get: async () => null, set: async () => {} };

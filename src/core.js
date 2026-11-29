@@ -158,7 +158,9 @@
     const l = String(lang || '').toLowerCase();
     if (l.startsWith('ru')) return STRINGS.ru;
     if (l.startsWith('uk')) return STRINGS.uk;
-    return STRINGS.en;
+    if (l.startsWith('en')) return STRINGS.en;
+    // Russian is the default language of the project.
+    return STRINGS.ru;
   }
 
   function findNoticeIds(doc) {

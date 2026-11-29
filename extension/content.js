@@ -29,7 +29,7 @@
 
   // The base list is inlined into core.js at build time; the user list lives in storage.
   async function loadTrust() {
-    const o = await api.storage.local.get(['userTrusted', 'userDisputed', 'userMalware', 'hideUnsafe']);
+    const o = await api.storage.local.get(['userTrusted', 'userDisputed', 'userMalware', 'hideUnsafe', 'lang']);
     return {
       trust: {
         base: globalThis.GoogleUnlocked.TRUSTED_BASE,
@@ -40,10 +40,12 @@
         },
       },
       hideUnsafe: o.hideUnsafe === true,
+      // The interface language chosen in the settings wins over the language of the page.
+      language: o.lang || 'ru',
     };
   }
 
-  loadTrust().then(({ trust, hideUnsafe }) => {
+  loadTrust().then(({ trust, hideUnsafe, language }) => {
     globalThis.GoogleUnlocked.run({
       document,
       location,
@@ -54,6 +56,7 @@
       onGate: openLumen,
       trust,
       hideUnsafe,
+      language,
     });
   });
 })();

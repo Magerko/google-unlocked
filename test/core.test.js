@@ -158,11 +158,14 @@ test('run: onGate fires once, retry event resumes, tab-mode text', async () => {
   assert.strictEqual(gates, 1);
 });
 
-test('language: ru / uk / other, page lang beats navigator', async () => {
+test('language: ru / uk / en, the default is Russian', async () => {
   assert.strictEqual(core.strings('ru-RU').retry, 'Повторить');
   assert.strictEqual(core.strings('uk-UA').retry, 'Повторити');
-  assert.strictEqual(core.strings('de').retry, 'Retry');
-  assert.strictEqual(core.strings('').retry, 'Retry');
+  assert.strictEqual(core.strings('en').retry, 'Retry');
+  assert.strictEqual(core.strings('en-GB').retry, 'Retry');
+  // Any unknown or missing language falls back to Russian, the language of the project.
+  assert.strictEqual(core.strings('de').retry, 'Повторить');
+  assert.strictEqual(core.strings('').retry, 'Повторить');
   const env = makeEnv();
   env.document.documentElement.setAttribute('lang', 'ru');
   globalThis.navigator;
