@@ -35,18 +35,20 @@ If you downloaded the ZIP, open a terminal in the unpacked folder and run the la
 2. Click **"Load Temporary Add-on…"**.
 3. Select `dist/firefox/manifest.json`.
 
-After a Firefox restart the temporary add-on has to be loaded again. For a permanent install build the `.xpi` — see section 2.1.
+After a Firefox restart the temporary add-on has to be loaded again. For a permanent install grab a ready-made `.xpi` — see section 2.1.
 
 ### 2.1. Ready-made builds
 
-`npm run build:artifacts` builds two files in `dist/` at once:
+Ready packages can be downloaded without building from the [Releases](https://github.com/Stintik-123/google-unlocked/releases) page:
 
 - `google-unlocked-<version>.xpi` — Firefox, installed as a permanent add-on;
 - `google-unlocked-<version>-chrome.zip` — Chrome / Edge, unpacked and loaded unpacked.
 
+If you prefer to build the packages yourself, `npm run build:artifacts` creates the same two files in `dist/`.
+
 To install the `.xpi` in Nightly as a permanent extension:
 
-1. Build the package:
+1. Download the `.xpi` from the [Releases](https://github.com/Stintik-123/google-unlocked/releases) page or build it:
 
    ```powershell
    npm ci
