@@ -3,6 +3,8 @@
   const api = globalThis.browser ?? chrome;
   let port, sequence = 0, idle;
   const pending = new Map();
+  // Chrome and Firefox wordings for a native host that is not registered.
+  const NOT_INSTALLED = /native messaging host not found|no such native application/i;
   function infer(payload) {
     clearTimeout(idle);
     if (!port) {
@@ -15,12 +17,14 @@
         request.resolve(message);
         if (!pending.size) idle = setTimeout(() => { port?.disconnect(); port = null; }, 15000);
       });
-      port.onDisconnect.addListener(() => {
+      port.onDisconnect.addListener(closed => {
         const error = api.runtime.lastError?.message || 'Локальный процесс остановлен';
+        // Firefox reports the reason on the port, Chrome in lastError.
+        const notInstalled = NOT_INSTALLED.test(closed?.error?.message || error);
         port = null;
         for (const request of pending.values()) {
           clearTimeout(request.timer);
-          request.resolve({ error });
+          request.resolve(notInstalled ? { error, notInstalled } : { error });
         }
         pending.clear();
       });

@@ -68,6 +68,16 @@ test('aggregate: sums, descriptions, sort desc', () => {
   assert.deepStrictEqual(kz.descriptions, ["The Three Musketeers: D'Artagnan", 'John Wick: Chapter 4', 'Other']);
 });
 
+test('buildVirusTotalUrl: plain, wildcard, unicode, invalid', () => {
+  assert.strictEqual(core.buildVirusTotalUrl('example.com'), 'https://www.virustotal.com/gui/domain/example.com');
+  assert.strictEqual(core.buildVirusTotalUrl('*.example.com'), 'https://www.virustotal.com/gui/domain/example.com');
+  assert.strictEqual(core.buildVirusTotalUrl('пример.рф'), 'https://www.virustotal.com/gui/domain/xn--e1afmkfd.xn--p1ai');
+  assert.strictEqual(core.buildVirusTotalUrl('bad/host.com?x=1'), null);
+  assert.strictEqual(core.buildVirusTotalUrl('localhost'), null);
+  for (const ip of ['192.168.0.1', '1.5', '0x7f.1', '[::1]']) assert.strictEqual(core.buildVirusTotalUrl(ip), null);
+  assert.strictEqual(core.buildVirusTotalUrl('www.example.com'), 'https://www.virustotal.com/gui/domain/www.example.com');
+});
+
 test('buildSiteSearchUrl', () => {
   const u = new URL(core.buildSiteSearchUrl({ href: 'https://www.google.co.uk/search?q=john+wick+4+download&hl=en' }, 'kinozal.tv'));
   assert.strictEqual(u.origin, 'https://www.google.co.uk');
@@ -158,18 +168,61 @@ test('run: onGate fires once, retry event resumes, tab-mode text', async () => {
   assert.strictEqual(gates, 1);
 });
 
-test('language: ru / uk / en, the default is Russian', async () => {
+test('language: ru / uk / other, page lang beats navigator', async () => {
   assert.strictEqual(core.strings('ru-RU').retry, 'Повторить');
   assert.strictEqual(core.strings('uk-UA').retry, 'Повторити');
   assert.strictEqual(core.strings('en').retry, 'Retry');
   assert.strictEqual(core.strings('en-GB').retry, 'Retry');
-  // Any unknown or missing language falls back to Russian, the language of the project.
-  assert.strictEqual(core.strings('de').retry, 'Повторить');
-  assert.strictEqual(core.strings('').retry, 'Повторить');
+  assert.strictEqual(core.strings('de').retry, 'Retry');
+  assert.strictEqual(core.strings('').retry, 'Retry');
   const env = makeEnv();
   env.document.documentElement.setAttribute('lang', 'ru');
   globalThis.navigator;
   const fetchNotice = async () => ({ status: 200, url: 'u', html: fx('empty.html') });
   await core.run(base(env, fetchNotice, {}));
   assert.match(env.document.getElementById(core.BLOCK_ID).textContent, /Загружено 4 из 4/);
+});
+
+test('language: an explicit choice beats the page, an undefined one follows it', async () => {
+  const fetchNotice = async () => ({ status: 200, url: 'u', html: fx('empty.html') });
+  for (const [chosen, expected] of [['uk', /Завантажено 4 з 4/], [undefined, /Загружено 4 из 4/]]) {
+    const env = makeEnv();
+    env.document.documentElement.setAttribute('lang', 'ru');
+    await core.run(base(env, fetchNotice, { language: chosen }));
+    assert.match(env.document.getElementById(core.BLOCK_ID).textContent, expected);
+  }
+});
+
+test('aggregate: Unicode and punycode spellings make one row, wildcard and www stay apart', () => {
+  const puny = 'xn--e1afmkfd.xn--p1ai';
+  const work = (description, ...domains) => ({ works: [{ description, domains }] });
+  const a = work('A', { domain: puny, count: 2, urls: ['https://' + puny + '/1'] }, { domain: '*.пример.рф', count: 1 }, { domain: 'www.пример.рф', count: 1 });
+  const b = work('B', { domain: 'пример.рф', count: 5, urls: ['https://' + puny + '/1', 'https://' + puny + '/2'] }, { domain: '*.' + puny, count: 1 });
+  for (const order of [[a, b], [b, a]]) {
+    const rows = core.aggregate(order);
+    assert.deepStrictEqual(rows.map((r) => [r.domain, r.count]).sort(), [['*.пример.рф', 2], ['www.пример.рф', 1], ['пример.рф', 7]]);
+    const row = rows.find((r) => r.domain === 'пример.рф');
+    assert.deepStrictEqual([...row.descriptions].sort(), ['A', 'B']);
+    assert.deepStrictEqual([...row.urls].sort(), ['https://' + puny + '/1', 'https://' + puny + '/2']);
+  }
+  assert.deepStrictEqual(core.aggregate([work('A', { domain: puny, count: 1 })]).map((r) => r.domain), [puny]);
+  const site = new URL(core.buildSiteSearchUrl({ href: 'https://www.google.com/search?q=x' }, core.aggregate([a, b]).find((r) => r.count === 7).domain));
+  assert.strictEqual(site.searchParams.get('q'), 'site:пример.рф x');
+});
+
+test('run: an old cached complaint merges with a new one, an IP row has no VirusTotal link', async () => {
+  const { document } = parseHTML('<body><div id="botstuff"></div><a href="https://lumendatabase.org/notices/1">x</a><a href="https://lumendatabase.org/notices/2">y</a></body>');
+  const cached = { works: [{ description: 'Old', domains: [{ domain: 'xn--e1afmkfd.xn--p1ai', count: 2 }, { domain: '10.0.0.1', count: 1 }] }] };
+  const storage = { get: async (k) => (k === 'gu:notice:1' ? { t: Date.now(), data: cached } : undefined), set: async () => {} };
+  const html = '<li class="work"><ol><li class="infringing_url">пример.рф - 3 URLs</li></ol></li>';
+  await core.run({
+    document, storage, DOMParser, language: 'en', sleep: async () => {},
+    location: { href: 'https://www.google.com/search?q=x' },
+    fetchNotice: async () => ({ status: 200, url: 'u', html }),
+  });
+  const rows = [...document.querySelectorAll('li')];
+  assert.deepStrictEqual(rows.map((li) => li.querySelector('a').textContent), ['пример.рф', '10.0.0.1']);
+  assert.ok(rows[0].textContent.includes('5 URLs'));
+  assert.ok(rows[0].textContent.includes('VirusTotal'));
+  assert.ok(!rows[1].textContent.includes('VirusTotal'));
 });

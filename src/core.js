@@ -3,7 +3,7 @@
 
   const BLOCK_ID = 'google-unlocked-block';
   // Base rating of sites. The build replaces this object with the contents of src/trusted-sites.json.
-  const TRUSTED_BASE = /* __TRUSTED_BASE__ */ { sources: {}, brands: [], trusted: [], disputed: [], malware: [] };
+  const TRUSTED_BASE = /* __TRUSTED_BASE__ */ { sources: {}, trusted: [], disputed: [], malware: [] };
   const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
   const CACHE_PREFIX = 'gu:notice:';
   const COLLAPSED_LIMIT = 30;
@@ -22,6 +22,7 @@
       reasonGone: 'недоступна (удалена или скрыта в Lumen)',
       urls: (n) => `${n} URL`,
       search: 'искать на сайте',
+      vtTitle: 'Проверить домен на VirusTotal',
       complaints: 'Жалобы:',
       empty: 'В загруженных жалобах доменов не найдено.',
       gate: 'Lumen просит подтвердить, что вы человек. Откройте Lumen, пройдите проверку (достаточно один раз за сессию) и вернитесь на эту вкладку.',
@@ -32,12 +33,15 @@
       retry: 'Повторить',
       showAll: (n) => `Показать все (${n})`,
       showLess: 'Свернуть',
-      trusted: 'доверенный',
+      trusted: 'в списке сообщества',
+      userTrusted: 'в вашем списке',
       unverified: 'непроверенный',
       disputed: 'спорный',
       malware: 'малварь',
       source: 'Источник',
       noSource: 'источник не указан',
+      userSource: 'ваш список',
+      hidden: (n) => `скрыто: ${n}`,
     },
     uk: {
       title: 'Сайти, видалені з видачі за скаргами DMCA',
@@ -48,6 +52,7 @@
       reasonGone: 'недоступна (видалена або прихована в Lumen)',
       urls: (n) => `${n} URL`,
       search: 'шукати на сайті',
+      vtTitle: 'Перевірити домен на VirusTotal',
       complaints: 'Скарги:',
       empty: 'У завантажених скаргах доменів не знайдено.',
       gate: 'Lumen просить підтвердити, що ви людина. Відкрийте Lumen, пройдіть перевірку (достатньо один раз за сесію) і поверніться на цю вкладку.',
@@ -58,12 +63,15 @@
       retry: 'Повторити',
       showAll: (n) => `Показати всі (${n})`,
       showLess: 'Згорнути',
-      trusted: 'довірений',
+      trusted: 'у списку спільноти',
+      userTrusted: 'у вашому списку',
       unverified: 'неперевірений',
       disputed: 'спірний',
       malware: 'малвар',
       source: 'Джерело',
       noSource: 'джерело не вказано',
+      userSource: 'ваш список',
+      hidden: (n) => `приховано: ${n}`,
     },
     en: {
       title: 'Sites removed from results by DMCA complaints',
@@ -74,6 +82,7 @@
       reasonGone: 'unavailable (removed or hidden in Lumen)',
       urls: (n) => `${n} URL${n === 1 ? '' : 's'}`,
       search: 'search this site',
+      vtTitle: 'Check the domain on VirusTotal',
       complaints: 'Complaints:',
       empty: 'No domains found in the loaded complaints.',
       gate: 'Lumen asks you to confirm you are human. Open Lumen, pass the check (once per session is enough) and come back to this tab.',
@@ -84,12 +93,15 @@
       retry: 'Retry',
       showAll: (n) => `Show all (${n})`,
       showLess: 'Show less',
-      trusted: 'trusted',
+      trusted: 'community-listed',
+      userTrusted: 'in your list',
       unverified: 'unverified',
       disputed: 'disputed',
       malware: 'malware',
       source: 'Source',
       noSource: 'no source given',
+      userSource: 'your list',
+      hidden: (n) => `hidden: ${n}`,
     },
   };
 
@@ -158,9 +170,7 @@
     const l = String(lang || '').toLowerCase();
     if (l.startsWith('ru')) return STRINGS.ru;
     if (l.startsWith('uk')) return STRINGS.uk;
-    if (l.startsWith('en')) return STRINGS.en;
-    // Russian is the default language of the project.
-    return STRINGS.ru;
+    return STRINGS.en;
   }
 
   function findNoticeIds(doc) {
@@ -212,17 +222,32 @@
     return { works };
   }
 
+  function isAscii(s) {
+    return /^[\x00-\x7f]*$/.test(s);
+  }
+
+  // One site may be listed both in Unicode and in punycode. I merge here, not in the parsers, so old cached complaints merge too.
+  // A wildcard and www stay separate rows.
+  function rowKey(domain) {
+    const bare = bareDomain(domain);
+    if (isAscii(bare)) return domain;
+    return (bare === domain ? '' : '*.') + (canonicalHost(bare) || bare);
+  }
+
   function aggregate(results) {
     const map = new Map();
     for (const notice of results) {
       if (!notice || !notice.works) continue;
       for (const work of notice.works) {
         for (const { domain, count, urls } of work.domains) {
-          let e = map.get(domain);
+          const key = rowKey(domain);
+          let e = map.get(key);
           if (!e) {
-            e = { domain, count: 0, descriptions: [], urls: [] };
-            map.set(domain, e);
+            e = { key, domain, count: 0, descriptions: [], urls: [] };
+            map.set(key, e);
           }
+          // The readable form wins over punycode, whichever came first.
+          if (isAscii(e.domain) && !isAscii(domain)) e.domain = domain;
           e.count += count;
           for (const u of urls || []) {
             if (e.urls.length < MAX_URLS_PER_DOMAIN && !e.urls.includes(u)) e.urls.push(u);
@@ -244,15 +269,97 @@
   const TRUST_LEVELS = ['trusted', 'unverified', 'disputed', 'malware'];
   const TRUST_RANK = { trusted: 0, unverified: 1, disputed: 2, malware: 3 };
 
-  function normalizeDomain(domain) {
-    return String(domain || '').trim().toLowerCase().replace(/^\*\./, '').replace(/\.+$/, '');
+  // I keep only the common registry suffixes here: the full Public Suffix List would outweigh the extension.
+  const SECOND_LEVEL = {
+    uk: 'ac co gov ltd me net nhs org plc police sch', au: 'asn com edu gov id net org', nz: 'ac co geek gen govt iwi kiwi maori net org school',
+    jp: 'ac ad co ed go gr lg ne or', kr: 'ac co go ne or pe re', cn: 'ac com edu gov net org', tw: 'club com edu gov idv net org',
+    hk: 'com edu gov idv net org', sg: 'com edu gov net org per', my: 'com edu gov name net org', id: 'ac co go my net or sch web',
+    th: 'ac co go in net or', vn: 'com edu gov info net org', ph: 'com edu gov net org', in: 'ac co edu firm gen gov ind net org res',
+    pk: 'com edu gov net org', bd: 'ac com edu gov net org', lk: 'com edu gov net org', np: 'com edu gov net org',
+    br: 'art blog com edu gov net org tv', ar: 'com edu gob gov int mil net org tur', mx: 'com edu gob net org', co: 'com edu gov net nom org',
+    pe: 'com edu gob net nom org', ve: 'co com edu gob info net org web', ec: 'com edu fin gob info net org', uy: 'com edu gub net org',
+    py: 'com edu gov net org', bo: 'com edu gob net org', za: 'ac co gov law net nom org web', ng: 'com edu gov name net org',
+    ke: 'ac co go info me ne or sc', gh: 'com edu gov org', eg: 'com edu gov net org', ma: 'ac co gov net org', tn: 'com gov net org',
+    tr: 'av bel bbs biz com dr edu gen gov info k12 name net org tel tv web', il: 'ac co gov k12 muni net org', sa: 'com edu gov med net org',
+    ae: 'ac co gov net org sch', qa: 'com edu gov net org', kw: 'com edu gov net org', lb: 'com edu gov net org', ir: 'ac co gov id net org sch',
+    ru: 'ac com edu gov int mil msk net nov org pp spb', ua: 'co com dn dp edu gov if in kh kharkiv kiev km kr ks kyiv lg lutsk lviv mk net odesa odessa od org pl pp rv sm te vn zp zt',
+    by: 'com gov mil net of org', kz: 'com edu gov mil net org', uz: 'co com net org', ge: 'com edu gov net org', az: 'com edu gov info net org',
+    am: 'co com net org', md: 'com edu gov net org', pl: 'com edu gov info net org waw', hu: 'co info org', ro: 'com info nom org',
+    gr: 'com edu gov net org', cy: 'ac com gov net org', rs: 'ac co edu gov in org', hr: 'com from iz name', mk: 'com edu gov inf net org',
+    al: 'com edu gov net org', mt: 'com edu net org', pt: 'com edu gov int net nome org', es: 'com edu gob nom org', fr: 'asso com gouv nom prd tm',
+    it: 'edu gov', at: 'ac co gv or',
+  };
+  // Every subdomain of these hostings belongs to a different owner, just like under a registry zone.
+  const HOSTING_SUFFIXES = ['github.io', 'pages.dev', 'vercel.app', 'netlify.app', 'blogspot.com', 'web.app', 'workers.dev'];
+  const PUBLIC_SUFFIXES = new Set(Object.keys(SECOND_LEVEL)
+    .flatMap((tld) => SECOND_LEVEL[tld].split(' ').map((l) => l + '.' + tld))
+    .concat(HOSTING_SUFFIXES));
+  const LABEL_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
+
+  // Turns a typed address or a domain from a complaint into an ASCII host name. Returns '' for anything else, IP addresses included.
+  function canonicalHost(value) {
+    if (typeof value !== 'string') return '';
+    const raw = value.trim().replace(/^\*\./, '');
+    if (!raw) return '';
+    let u;
+    try {
+      u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : 'https://' + raw.replace(/^\/\//, ''));
+    } catch (e) {
+      return '';
+    }
+    if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password) return '';
+    const host = u.hostname.toLowerCase().replace(/^\*\./, '').replace(/\.+$/, '');
+    const labels = host.split('.');
+    if (host.length > 253 || labels.length < 2 || !labels.every((l) => LABEL_RE.test(l))) return '';
+    if (/^\d+$/.test(labels[labels.length - 1])) return '';
+    return host;
+  }
+
+  function normalizeDomain(value) {
+    const host = canonicalHost(value);
+    const bare = host.replace(/^www\./, '');
+    return bare !== host && bare.includes('.') && !PUBLIC_SUFFIXES.has(bare) ? bare : host;
+  }
+
+  // Same, but for list entries: a bare registry or hosting suffix would rate every site under it.
+  function normalizeEntry(value) {
+    const d = normalizeDomain(value);
+    return PUBLIC_SUFFIXES.has(d) ? '' : d;
+  }
+
+  // Accepts the text of a settings field or a stored list of any age and shape.
+  function parseDomainList(input) {
+    const tokens = Array.isArray(input) ? input : String(input || '').split(/[\s,;]+/);
+    const domains = new Set();
+    const rejected = [];
+    for (const token of tokens) {
+      if (token === '') continue;
+      const d = normalizeEntry(token);
+      if (d) domains.add(d);
+      else rejected.push(String(token));
+    }
+    return { domains: [...domains], rejected };
+  }
+
+  // Turns the stored settings into run() options. Missing or broken values mean the defaults.
+  function readSettings(stored) {
+    const o = stored && typeof stored === 'object' ? stored : {};
+    const list = (v) => (Array.isArray(v) ? parseDomainList(v).domains : []);
+    return {
+      trust: {
+        base: TRUSTED_BASE,
+        user: { trusted: list(o.userTrusted), disputed: list(o.userDisputed), malware: list(o.userMalware) },
+      },
+      hideUnsafe: o.hideUnsafe === true,
+      // Undefined lets run() pick the language of the page or the browser.
+      language: ['ru', 'uk', 'en'].includes(o.lang) ? o.lang : undefined,
+    };
   }
 
   // A list entry is either a plain domain string (user lists) or an object
   // { domain, source, reason, note } taken from the community base list.
   function entryDomain(entry) {
-    if (entry && typeof entry === 'object') return normalizeDomain(entry.domain);
-    return normalizeDomain(entry);
+    return normalizeEntry(entry && typeof entry === 'object' ? entry.domain : entry);
   }
 
   // A list entry matches the domain itself and any of its subdomains.
@@ -267,21 +374,41 @@
     return false;
   }
 
+  const trustIndexes = new WeakMap();
+
+  // The base holds about a thousand entries and the block is redrawn after every complaint, so I index each source once.
+  function trustIndex(src) {
+    let index = trustIndexes.get(src);
+    if (index) return index;
+    index = new Map();
+    for (const level of ['malware', 'disputed', 'trusted']) {
+      for (const raw of Array.isArray(src[level]) ? src[level] : []) {
+        const domain = entryDomain(raw);
+        if (domain && !index.has(domain)) {
+          index.set(domain, { level, entry: raw && typeof raw === 'object' ? raw : { domain } });
+        }
+      }
+    }
+    trustIndexes.set(src, index);
+    return index;
+  }
+
   // The entry that decided the rating, so the badge can show where it came from.
   function trustEntry(domain, trust) {
     const t = trust || {};
-    const sources = [t.user || {}, t.base || {}];
-    for (const src of sources) {
-      for (const level of ['malware', 'disputed', 'trusted']) {
-        for (const raw of src[level] || []) {
-          const entry = entryDomain(raw);
-          if (!entry) continue;
-          const d = normalizeDomain(domain);
-          if (d === entry || d.endsWith('.' + entry)) {
-            return { level, entry: raw && typeof raw === 'object' ? raw : { domain: entry } };
-          }
-        }
+    const d = normalizeDomain(domain);
+    if (!d) return null;
+    for (const origin of ['user', 'base']) {
+      const src = t[origin];
+      if (!src || typeof src !== 'object') continue;
+      const index = trustIndex(src);
+      let best = null;
+      // Every parent is checked: a dangerous mark on a parent beats a safe one on the subdomain.
+      for (let s = d; s; s = s.includes('.') ? s.slice(s.indexOf('.') + 1) : '') {
+        const hit = index.get(s);
+        if (hit && (!best || TRUST_RANK[hit.level] > TRUST_RANK[best.level])) best = hit;
       }
+      if (best) return { level: best.level, entry: best.entry, origin };
     }
     return null;
   }
@@ -295,13 +422,17 @@
 
   // Where the verdict comes from: source title, date and reason.
   function trustSource(domain, trust) {
-    const found = trustEntry(domain, trust);
+    return describeTrust(trustEntry(domain, trust), trust);
+  }
+
+  function describeTrust(found, trust) {
     if (!found) return null;
     const entry = found.entry;
     const src = (trust && trust.base && trust.base.sources) || {};
     const meta = entry.source ? src[entry.source] : null;
     return {
       level: found.level,
+      origin: found.origin,
       source: entry.source || null,
       title: meta ? meta.title : null,
       url: meta ? meta.url : null,
@@ -317,6 +448,13 @@
     const url = new URL('/search', base.origin);
     url.searchParams.set('q', ('site:' + bareDomain(domain) + ' ' + q).trim());
     return url.href;
+  }
+
+  // The domain only leaves the page when the user clicks this link; nothing is requested automatically.
+  function buildVirusTotalUrl(domain) {
+    const host = canonicalHost(String(domain));
+    if (!host) return null;
+    return 'https://www.virustotal.com/gui/domain/' + encodeURIComponent(host);
   }
 
   function el(doc, tag, props, children) {
@@ -462,36 +600,38 @@
         block.appendChild(el(doc, 'div', { style: MUTED, text: t.empty }));
       }
       // Safer sites come first, then the ones we know nothing about.
-      const rated = rows.map((r) => ({ row: r, level: trustStatus(r.domain, trust) }));
+      const rated = rows.map((row) => {
+        const found = trustEntry(row.domain, trust);
+        return { row, found, level: found ? found.level : 'unverified' };
+      });
       rated.sort((a, b) => TRUST_RANK[a.level] - TRUST_RANK[b.level] || b.row.count - a.row.count || a.row.domain.localeCompare(b.row.domain));
-      const visible = hideUnsafe ? rated.filter((r) => r.level === 'trusted' || r.level === 'unverified').map((r) => r.row) : rated.map((r) => r.row);
+      const visible = hideUnsafe ? rated.filter((r) => r.level === 'trusted' || r.level === 'unverified') : rated;
       const shown = expanded ? visible : visible.slice(0, COLLAPSED_LIMIT);
       const list = el(doc, 'ul', { style: 'list-style:none;margin:0;padding:0;' });
-      for (const row of shown) {
+      for (const { row, found, level: mark } of shown) {
         const li = el(doc, 'li', { style: 'display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:2px 0;' });
         const href = 'https://' + bareDomain(row.domain) + '/';
         const a = el(doc, 'a', { href, target: '_blank', rel: 'noopener noreferrer', style: 'color:inherit;font-weight:600;text-decoration:underline;', text: row.domain });
         if (row.descriptions.length) a.setAttribute('title', row.descriptions.slice(0, 10).join('\n'));
         li.appendChild(a);
-        const mark = trustStatus(row.domain, trust);
         const badge = el(doc, 'span', {
           style: 'font-size:12px;border:1px solid ' + TRUST_COLORS[mark].border + ';color:' + TRUST_COLORS[mark].color + ';border-radius:4px;padding:0 5px;',
-          text: t[mark],
+          text: mark === 'trusted' && found.origin === 'user' ? t.userTrusted : t[mark],
         });
         // The badge shows where the verdict comes from: source, its date and the reason.
-        const info = trustSource(row.domain, trust);
+        const info = describeTrust(found, trust);
         if (info) {
           const parts = [];
           if (info.title) parts.push(info.title + (info.date ? ' (' + info.date + ')' : ''));
           if (info.reason) parts.push(info.reason);
           if (info.note) parts.push(info.note);
-          badge.setAttribute('title', parts.join(' — ') || t.noSource);
+          badge.setAttribute('title', parts.join(' — ') || (info.origin === 'user' ? t.userSource : t.noSource));
         }
         li.appendChild(badge);
         if (row.urls.length) {
           const toggle = button(t.urls(row.count), () => {
-            if (openDomains.has(row.domain)) openDomains.delete(row.domain);
-            else openDomains.add(row.domain);
+            if (openDomains.has(row.key)) openDomains.delete(row.key);
+            else openDomains.add(row.key);
             render();
           });
           toggle.setAttribute('style', 'cursor:pointer;color:inherit;background:none;border:0;padding:0;font:inherit;opacity:.7;text-decoration:underline dotted;');
@@ -504,7 +644,18 @@
           style: 'color:inherit;opacity:.7;text-decoration:underline;',
           text: t.search,
         }));
-        if (row.urls.length && openDomains.has(row.domain)) {
+        const vtUrl = buildVirusTotalUrl(row.domain);
+        if (vtUrl) {
+          li.appendChild(el(doc, 'a', {
+            href: vtUrl,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            title: t.vtTitle,
+            style: 'color:inherit;opacity:.7;text-decoration:underline;',
+            text: 'VirusTotal',
+          }));
+        }
+        if (row.urls.length && openDomains.has(row.key)) {
           const sub = el(doc, 'ul', { style: 'flex-basis:100%;margin:0 0 4px 16px;padding:0;list-style:none;font-size:12px;word-break:break-all;' });
           for (const u of row.urls) {
             sub.appendChild(el(doc, 'li', null, [el(doc, 'a', { href: u, target: '_blank', rel: 'noopener noreferrer', style: 'color:inherit;opacity:.85;', text: u })]));
@@ -514,6 +665,9 @@
         list.appendChild(li);
       }
       block.appendChild(list);
+      if (visible.length < rated.length) {
+        block.appendChild(el(doc, 'div', { style: MUTED, text: t.hidden(rated.length - visible.length) }));
+      }
       if (visible.length > COLLAPSED_LIMIT) {
         block.appendChild(button(expanded ? t.showLess : t.showAll(visible.length), () => {
           expanded = !expanded;
@@ -694,7 +848,7 @@
     };
   }
 
-  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, detectGate, parseNotice, aggregate, buildSiteSearchUrl, run, strings, trustStatus, trustSource, matchesList, normalizeDomain, TRUSTED_BASE, TRUST_LEVELS, BLOCK_ID };
+  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, detectGate, parseNotice, aggregate, buildSiteSearchUrl, buildVirusTotalUrl, run, strings, trustStatus, trustSource, matchesList, normalizeDomain, parseDomainList, readSettings, TRUSTED_BASE, TRUST_LEVELS, BLOCK_ID };
   globalThis.GoogleUnlocked = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

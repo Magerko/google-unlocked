@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+const core = require('../src/core.js');
 
 const base = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'trusted-sites.json'), 'utf8'));
 const DOMAIN_RE = /^(\*\.)?[\p{L}\p{N}]([\p{L}\p{N}-]*[\p{L}\p{N}])?(\.[\p{L}\p{N}]([\p{L}\p{N}-]*[\p{L}\p{N}])?)+$/u;
@@ -53,12 +54,14 @@ test('base list: dangerous entries explain why', () => {
   }
 });
 
-test('base list: brands without domains are listed with their level', () => {
-  assert.ok(Array.isArray(base.brands));
-  for (const brand of base.brands) {
-    assert.ok(brand.name, 'brand needs a name');
-    assert.ok(['disputed', 'malware'].includes(brand.level), 'brand needs a level');
-    assert.ok(brand.reason, brand.name + ' needs a reason');
-    assert.ok(base.sources[brand.source], brand.name + ' points at an unknown source');
+test('base list: the matcher accepts every entry', () => {
+  for (const level of ['trusted', 'disputed', 'malware']) {
+    for (const entry of base[level]) assert.deepStrictEqual(core.parseDomainList([entry.domain]).domains, [entry.domain]);
   }
+});
+
+test('base list: no brands, every source is in use', () => {
+  assert.ok(!('brands' in base));
+  const used = new Set([...base.trusted, ...base.disputed, ...base.malware].map((e) => e.source));
+  assert.deepStrictEqual(Object.keys(base.sources).filter((id) => !used.has(id)), []);
 });

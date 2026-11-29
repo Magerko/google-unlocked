@@ -13,6 +13,70 @@ test('normalizeDomain: lowercase, wildcard and trailing dot stripped', () => {
   assert.strictEqual(core.normalizeDomain(''), '');
 });
 
+test('normalizeDomain: scheme, www, port, path, punycode', () => {
+  for (const [input, expected] of [
+    ['https://www.Example.com:8080/a/b?c#d', 'example.com'],
+    ['//example.com/x', 'example.com'],
+    ['www.example.co.uk', 'example.co.uk'],
+    ['example.com:443', 'example.com'],
+    ['Пример.РФ', 'xn--e1afmkfd.xn--p1ai'],
+    ['*.пример.рф', 'xn--e1afmkfd.xn--p1ai'],
+    // Stripping these would leave a whole registry zone.
+    ['www.co.uk', 'www.co.uk'],
+    ['www.com', 'www.com'],
+    ['foo.github.io', 'foo.github.io'],
+    ['a'.repeat(63) + '.com', 'a'.repeat(63) + '.com'],
+    ['a'.repeat(64) + '.com', ''],
+    [('a'.repeat(49) + '.').repeat(5) + 'com', ('a'.repeat(49) + '.').repeat(5) + 'com'],
+    [('a'.repeat(49) + '.').repeat(5) + 'comm', ''],
+    ['-a.com', ''], ['a-.com', ''], ['a.-b.com', ''], ['a_b.com', ''], ['_dmarc.example.com', ''],
+    ['192.168.0.1', ''], ['http://192.168.0.1:80/x', ''], ['0x7f.1', ''],
+    ['1.5', ''], ['5', ''], ['localhost', ''], ['user@example.com', ''], ['javascript:alert(1)', ''],
+    ['ftp://example.com', ''], ['not a domain', ''], ['[::1]', ''], [null, ''], [{}, ''], [5, ''],
+  ]) assert.strictEqual(core.normalizeDomain(input), expected, String(input));
+});
+
+test('parseDomainList: rejects dotless names and registry zones, removes duplicates', () => {
+  assert.deepStrictEqual(core.parseDomainList('example.com, https://www.example.com/x\ncom co.uk *.com.ua localhost'), {
+    domains: ['example.com'],
+    rejected: ['com', 'co.uk', '*.com.ua', 'localhost'],
+  });
+  assert.deepStrictEqual(core.parseDomainList(undefined), { domains: [], rejected: [] });
+});
+
+test('parseDomainList: a hosting suffix is rejected, a concrete subdomain is kept', () => {
+  const suffixes = ['github.io', 'pages.dev', 'vercel.app', 'netlify.app', 'blogspot.com', 'web.app', 'workers.dev'];
+  assert.deepStrictEqual(core.parseDomainList([...suffixes, 'foo.github.io']).rejected, suffixes);
+  assert.ok(core.parseDomainList(['foo.github.io']).domains.includes('foo.github.io'));
+  const trust = { user: { trusted: ['github.io', 'foo.github.io'] } };
+  assert.strictEqual(core.trustStatus('foo.github.io', trust), 'trusted');
+  assert.strictEqual(core.trustStatus('bar.github.io', trust), 'unverified');
+});
+
+test('trustStatus: raw user entries and complaint domains are brought to one form', () => {
+  const trust = { user: { trusted: ['https://WWW.Good.example/x', 'co.uk', 'com'], disputed: [], malware: ['плохой.рф'] } };
+  assert.strictEqual(core.trustStatus('www.good.example', trust), 'trusted');
+  assert.strictEqual(core.trustStatus('*.good.example', trust), 'trusted');
+  assert.strictEqual(core.trustStatus('плохой.рф', trust), 'malware');
+  assert.strictEqual(core.trustStatus(core.normalizeDomain('sub.плохой.рф'), trust), 'malware');
+  assert.strictEqual(core.trustStatus('any.co.uk', trust), 'unverified');
+  assert.strictEqual(core.trustStatus('any.com', trust), 'unverified');
+});
+
+test('trustStatus: a dangerous parent beats a safe subdomain in one source, the user list beats both', () => {
+  const list = { trusted: ['safe.bad.example'], disputed: [], malware: ['bad.example'] };
+  assert.strictEqual(core.trustStatus('safe.bad.example', { base: list }), 'malware');
+  assert.strictEqual(core.trustStatus('safe.bad.example', { base: list, user: { trusted: ['bad.example'] } }), 'trusted');
+});
+
+test('trustStatus: the base is read once, not on every lookup', () => {
+  let reads = 0;
+  const trusted = Array.from({ length: 50 }, (_, i) => ({ get domain() { reads++; return `site${i}.example`; } }));
+  const trust = { base: { trusted } };
+  for (let i = 0; i < 20; i++) assert.strictEqual(core.trustStatus(`www.site${i}.example`, trust), 'trusted');
+  assert.strictEqual(reads, 50);
+});
+
 test('matchesList: exact match and subdomains, not suffixes of other labels', () => {
   const list = ['example.com'];
   assert.ok(core.matchesList('example.com', list));
@@ -111,7 +175,7 @@ test('run: every domain gets a rating badge', async () => {
   });
   const block = document.getElementById(core.BLOCK_ID);
   const text = block.textContent;
-  assert.ok(text.includes('доверенный'), 'trusted badge is missing');
+  assert.ok(text.includes('в списке сообщества'), 'trusted badge is missing');
   assert.ok(text.includes('спорный'), 'disputed badge is missing');
   assert.ok(text.includes('малварь'), 'malware badge is missing');
 });
@@ -165,9 +229,12 @@ test('run: the badge title shows the source of the verdict', async () => {
   assert.ok(bad.getAttribute('title').includes('Fake clone'), 'reason is missing');
 });
 
-test('strings: Russian is the default, English is selectable', () => {
-  assert.strictEqual(core.strings('').title, 'Сайты, удалённые из выдачи по жалобам DMCA');
-  assert.strictEqual(core.strings(undefined).title, 'Сайты, удалённые из выдачи по жалобам DMCA');
+test('strings: English is the fallback, the green badge never claims trust', () => {
+  assert.strictEqual(core.strings('').title, 'Sites removed from results by DMCA complaints');
+  assert.strictEqual(core.strings(undefined).title, 'Sites removed from results by DMCA complaints');
+  assert.strictEqual(core.strings('ru').trusted, 'в списке сообщества');
+  assert.strictEqual(core.strings('uk').trusted, 'у списку спільноти');
+  assert.strictEqual(core.strings('en').trusted, 'community-listed');
   assert.strictEqual(core.strings('en').title, 'Sites removed from results by DMCA complaints');
   assert.strictEqual(core.strings('ru').title, 'Сайты, удалённые из выдачи по жалобам DMCA');
 });
@@ -208,4 +275,86 @@ test('run: hideUnsafe removes disputed and malware domains', async () => {
   assert.ok(text.includes('kinozal.tv'), 'trusted domain must stay visible');
   assert.ok(!text.includes('nnmclub.to'), 'disputed domain must be hidden');
   assert.ok(!text.includes('rezka-ua.pub'), 'malware domain must be hidden');
+});
+
+test('run: hideUnsafe tells how many domains are hidden in every language', async () => {
+  const some = { trusted: [], disputed: ['nnmclub.to'], malware: ['rezka-ua.pub'] };
+  const all = { trusted: [], disputed: ['nnmclub.to', 'kinozal.tv'], malware: ['rezka-ua.pub', 'unblockninja.com'] };
+  for (const [language, base, hideUnsafe, expected] of [
+    ['ru', some, true, 'скрыто: 2'],
+    ['uk', some, true, 'приховано: 2'],
+    ['en', all, true, 'hidden: 4'],
+    ['en', all, false, null],
+  ]) {
+    const { document } = parseHTML(fx('serp.html'));
+    await core.run({
+      document,
+      location: { href: 'https://www.google.com/search?q=wick' },
+      fetchNotice: async () => ({ status: 200, url: 'x', html: fx('notice.html') }),
+      storage: { get: async () => null, set: async () => {} },
+      sleep: async () => {},
+      DOMParser,
+      trust: { base },
+      hideUnsafe,
+      language,
+    });
+    const text = document.getElementById(core.BLOCK_ID).textContent;
+    if (expected) assert.ok(text.includes(expected), text);
+    else assert.ok(!text.includes('hidden:'), text);
+  }
+});
+
+test('run: only the trusted badge of a user entry has its own text', async () => {
+  for (const [language, own, community, disputed] of [
+    ['ru', 'в вашем списке', 'в списке сообщества', 'спорный'],
+    ['uk', 'у вашому списку', 'у списку спільноти', 'спірний'],
+    ['en', 'in your list', 'community-listed', 'disputed'],
+  ]) {
+    const { document } = parseHTML(fx('serp.html'));
+    await core.run({
+      document,
+      location: { href: 'https://www.google.com/search?q=wick' },
+      fetchNotice: async () => ({ status: 200, url: 'x', html: fx('notice.html') }),
+      storage: { get: async () => null, set: async () => {} },
+      sleep: async () => {},
+      DOMParser,
+      trust: { base: { trusted: ['rezka-ua.pub'] }, user: { trusted: ['kinozal.tv'], disputed: ['nnmclub.to'] } },
+      language,
+    });
+    const badge = (domain) => [...document.querySelectorAll('li')].find((li) => li.querySelector('a').textContent === domain).querySelector('span');
+    assert.strictEqual(badge('kinozal.tv').textContent, own);
+    assert.strictEqual(badge('kinozal.tv').getAttribute('title'), core.strings(language).userSource);
+    assert.strictEqual(badge('rezka-ua.pub').textContent, community);
+    assert.strictEqual(badge('nnmclub.to').textContent, disputed);
+  }
+});
+
+test('run: with hideUnsafe the button number equals the rows, hidden domains never appear', async () => {
+  const { document } = parseHTML('<body><div id="botstuff"></div><a href="https://lumendatabase.org/notices/1">x</a></body>');
+  const domains = Array.from({ length: 44 }, (_, i) => `site${i}.example`);
+  // Researcher-token data: every row can also unfold a nested list of URLs.
+  const json = { dmca: { works: [{ infringing_urls: domains.flatMap((d) => [`https://${d}/a`, `https://${d}/b`]) }] } };
+  await core.run({
+    document,
+    location: { href: 'https://www.google.com/search?q=wick' },
+    fetchNotice: async () => ({ status: 200, url: 'x', json }),
+    storage: { get: async () => null, set: async () => {} },
+    sleep: async () => {},
+    DOMParser,
+    trust: { base: { disputed: ['site3.example', 'site7.example'], malware: ['site9.example'] } },
+    hideUnsafe: true,
+    language: 'en',
+  });
+  const block = document.getElementById(core.BLOCK_ID);
+  const rows = () => [...[...block.children].find((c) => c.tagName === 'UL').children];
+  const press = (label) => [...block.querySelectorAll('button')].find((b) => b.textContent === label).click();
+  assert.strictEqual(rows().length, 30);
+  press('Show all (41)');
+  press('2 URLs');
+  assert.strictEqual(rows().length, 41);
+  assert.strictEqual(new Set(rows().map((li) => li.querySelector('a').textContent)).size, 41);
+  for (const hidden of ['site3.example', 'site7.example', 'site9.example']) assert.ok(!block.textContent.includes(hidden));
+  assert.ok(block.textContent.includes('hidden: 3'));
+  press('Show less');
+  assert.strictEqual(rows().length, 30);
 });

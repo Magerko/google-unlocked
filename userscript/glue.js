@@ -19,22 +19,33 @@ const storage = {
   },
 };
 
-// The base list is inlined into core.js at build time; users can add their own lists.
-async function loadTrust() {
-  const trusted = (await storage.get('userTrusted')) || [];
-  const disputed = (await storage.get('userDisputed')) || [];
-  const malware = (await storage.get('userMalware')) || [];
-  return {
-    trust: {
-      base: globalThis.GoogleUnlocked.TRUSTED_BASE,
-      user: { trusted, disputed, malware },
-    },
-    hideUnsafe: (await storage.get('hideUnsafe')) === true,
-    // The interface language wins over the language of the page. Russian is the default.
-    language: (await storage.get('lang')) || 'ru',
-  };
+async function loadSettings() {
+  const { readSettings } = globalThis.GoogleUnlocked;
+  try {
+    const stored = {};
+    for (const key of ['userTrusted', 'userDisputed', 'userMalware', 'hideUnsafe', 'lang']) stored[key] = await storage.get(key);
+    return readSettings(stored);
+  } catch (e) {
+    // Broken storage must not cost the user the whole block.
+    console.warn('[Google Unlocked] settings', e);
+    return readSettings();
+  }
 }
 
-loadTrust().then(({ trust, hideUnsafe, language }) => {
+loadSettings().then(({ trust, hideUnsafe, language }) => {
   globalThis.GoogleUnlocked.run({ document, location, fetchNotice, storage, trust, hideUnsafe, language });
+
+  // There is no settings page in a userscript, so the options live in the manager's menu.
+  if (typeof GM_registerMenuCommand !== 'function') return;
+  const names = { auto: 'Авто / Auto', ru: 'Русский', uk: 'Українська', en: 'English' };
+  for (const code of Object.keys(names)) {
+    GM_registerMenuCommand((code === (language || 'auto') ? '✓ ' : '') + 'Language / Мова / Язык: ' + names[code], async () => {
+      await storage.set('lang', code);
+      location.reload();
+    });
+  }
+  GM_registerMenuCommand('Hide disputed and malware sites / Скрывать спорные и вредоносные: ' + (hideUnsafe ? 'ON' : 'OFF'), async () => {
+    await storage.set('hideUnsafe', !hideUnsafe);
+    location.reload();
+  });
 });

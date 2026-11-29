@@ -53,3 +53,34 @@ test('only recaptcha frames and the options page can request native access', asy
   assert.ok((await b.send({ type: 'captchaTest' })).error);
   assert.equal(b.calls(), 0);
 });
+
+function pingWith(disconnect) {
+  let listener;
+  const api = { runtime: {
+    getURL: file => 'ext://test/' + file,
+    onMessage: { addListener: fn => { listener = fn; } },
+    connectNative: () => {
+      const port = { onMessage: { addListener() {} }, onDisconnect: { addListener: fn => { port.closed = fn; } }, disconnect() {} };
+      port.postMessage = () => setTimeout(() => { disconnect(port, api); port.closed(port); }, 0);
+      return port;
+    },
+  } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../extension/captcha-background.js'), 'utf8'),
+    { chrome: api, URL, setTimeout, clearTimeout });
+  return new Promise(resolve => listener({ type: 'captchaTest' }, { url: 'ext://test/options.html' }, resolve));
+}
+
+test('a missing native host is recognised in Chrome and in Firefox', async () => {
+  const chrome = await pingWith((port, api) => { api.runtime.lastError = { message: 'Specified native messaging host not found.' }; });
+  assert.equal(chrome.notInstalled, true);
+  const firefox = await pingWith(port => { port.error = { message: 'No such native application org.google_unlocked.captcha' }; });
+  assert.equal(firefox.notInstalled, true);
+});
+
+test('other native host errors are passed on as they are', async () => {
+  for (const message of ['Native host has exited.', 'Access to the specified native messaging host is forbidden.']) {
+    const result = await pingWith((port, api) => { api.runtime.lastError = { message }; });
+    assert.deepEqual({ ...result }, { error: message });
+  }
+  assert.deepEqual({ ...await pingWith(port => { port.error = { message: 'boom' }; }) }, { error: 'Локальный процесс остановлен' });
+});
