@@ -101,6 +101,7 @@ test('run: every domain gets a rating badge', async () => {
   const trust = { base: { trusted: ['kinozal.tv'], disputed: ['nnmclub.to'], malware: ['rezka-ua.pub'] }, user: { trusted: [], disputed: [], malware: [] } };
   await core.run({
     document,
+    language: 'ru',
     location: { href: 'https://www.google.com/search?q=wick' },
     fetchNotice: async () => ({ status: 200, url: 'x', html: fx('notice.html') }),
     storage,
@@ -147,6 +148,7 @@ test('run: the badge title shows the source of the verdict', async () => {
   };
   await core.run({
     document,
+    language: 'ru',
     location: { href: 'https://www.google.com/search?q=wick' },
     fetchNotice: async () => ({ status: 200, url: 'x', html: fx('notice.html') }),
     storage,
