@@ -28,14 +28,16 @@
 <p id="model-status" role="status"></p>
 <hr>
 <fieldset>
-  <legend>Доверенные сайты</legend>
+  <legend>Рейтинг сайтов</legend>
   <p class="hint" id="trust-hint"></p>
   <label id="trusted-label" for="trusted"></label>
   <textarea id="trusted" spellcheck="false" placeholder="example.com"></textarea>
-  <label id="untrusted-label" for="untrusted"></label>
-  <textarea id="untrusted" spellcheck="false" placeholder="bad.example.org"></textarea>
-  <button id="save-trust" type="button">Сохранить</button><span id="trust-status" role="status"></span>
-  <p><label><input id="hide-untrusted" type="checkbox" style="width:auto"> <span id="hide-untrusted-label"></span></label></p>
+  <label id="disputed-label" for="disputed"></label>
+  <textarea id="disputed" spellcheck="false" placeholder="dubious.example.org"></textarea>
+  <label id="malware-label" for="malware"></label>
+  <textarea id="malware" spellcheck="false" placeholder="bad.example.net"></textarea>
+  <button id="save-trust" type="button">Сохранить список</button><span id="trust-status" role="status"></span>
+  <p><label><input id="hide-unsafe" type="checkbox" style="width:auto"> <span id="hide-unsafe-label"></span></label></p>
 </fieldset>
 <script src="options.js"></script>
 </body>

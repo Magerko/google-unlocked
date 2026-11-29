@@ -2,8 +2,8 @@
   'use strict';
 
   const BLOCK_ID = 'google-unlocked-block';
-  // Base list of trusted/untrusted domains. The build replaces this object with the contents of src/trusted-sites.json.
-  const TRUSTED_BASE = { trusted: [], untrusted: [] }; // __TRUSTED_BASE__
+  // Base rating of sites. The build replaces this object with the contents of src/trusted-sites.json.
+  const TRUSTED_BASE = /* __TRUSTED_BASE__ */ { trusted: [], disputed: [], malware: [] };
   const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
   const CACHE_PREFIX = 'gu:notice:';
   const COLLAPSED_LIMIT = 30;
@@ -33,7 +33,9 @@
       showAll: (n) => `Показать все (${n})`,
       showLess: 'Свернуть',
       trusted: 'доверенный',
-      untrusted: 'недоверенный',
+      unverified: 'непроверенный',
+      disputed: 'спорный',
+      malware: 'малварь',
     },
     uk: {
       title: 'Сайти, видалені з видачі за скаргами DMCA',
@@ -55,7 +57,9 @@
       showAll: (n) => `Показати всі (${n})`,
       showLess: 'Згорнути',
       trusted: 'довірений',
-      untrusted: 'недовірений',
+      unverified: 'неперевірений',
+      disputed: 'спірний',
+      malware: 'малвар',
     },
     en: {
       title: 'Sites removed from results by DMCA complaints',
@@ -77,7 +81,9 @@
       showAll: (n) => `Show all (${n})`,
       showLess: 'Show less',
       trusted: 'trusted',
-      untrusted: 'untrusted',
+      unverified: 'unverified',
+      disputed: 'disputed',
+      malware: 'malware',
     },
   };
 
@@ -226,6 +232,10 @@
     return domain.replace(/^\*\./, '');
   }
 
+  // Rating levels, from the safest to the most dangerous.
+  const TRUST_LEVELS = ['trusted', 'unverified', 'disputed', 'malware'];
+  const TRUST_RANK = { trusted: 0, unverified: 1, disputed: 2, malware: 3 };
+
   function normalizeDomain(domain) {
     return String(domain || '').trim().toLowerCase().replace(/^\*\./, '').replace(/\.+$/, '');
   }
@@ -243,15 +253,16 @@
   }
 
   // User entries win over the base list, so a user can override any built-in mark.
+  // Inside one source the more dangerous mark wins.
   function trustStatus(domain, trust) {
     const t = trust || {};
-    const user = t.user || {};
-    const base = t.base || {};
-    if (matchesList(domain, user.untrusted)) return 'untrusted';
-    if (matchesList(domain, user.trusted)) return 'trusted';
-    if (matchesList(domain, base.untrusted)) return 'untrusted';
-    if (matchesList(domain, base.trusted)) return 'trusted';
-    return 'unknown';
+    const sources = [t.user || {}, t.base || {}];
+    for (const src of sources) {
+      if (matchesList(domain, src.malware)) return 'malware';
+      if (matchesList(domain, src.disputed)) return 'disputed';
+      if (matchesList(domain, src.trusted)) return 'trusted';
+    }
+    return 'unverified';
   }
 
   function buildSiteSearchUrl(loc, domain) {
@@ -277,6 +288,14 @@
 
   const BORDER = '1px solid color-mix(in srgb, currentColor 25%, transparent)';
   const MUTED = 'opacity:.7;';
+
+  // Badge colours per rating level. Green is safe, red is dangerous.
+  const TRUST_COLORS = {
+    trusted: { color: '#1a7f37', border: '#1a7f37' },
+    unverified: { color: '#6e7781', border: '#6e7781' },
+    disputed: { color: '#9a6700', border: '#9a6700' },
+    malware: { color: '#cf222e', border: '#cf222e' },
+  };
 
   function findInsertion(doc) {
     const botstuff = doc.getElementById('botstuff');
@@ -392,11 +411,14 @@
 
       const rows = aggregate(ids.map((id) => results.get(id)).filter(Boolean));
       const trust = opts.trust || {};
-      const hideUntrusted = opts.hideUntrusted === true;
+      const hideUnsafe = opts.hideUnsafe === true;
       if (!rows.length && status === 'done') {
         block.appendChild(el(doc, 'div', { style: MUTED, text: t.empty }));
       }
-      const visible = hideUntrusted ? rows.filter((r) => trustStatus(r.domain, trust) !== 'untrusted') : rows;
+      // Safer sites come first, then the ones we know nothing about.
+      const rated = rows.map((r) => ({ row: r, level: trustStatus(r.domain, trust) }));
+      rated.sort((a, b) => TRUST_RANK[a.level] - TRUST_RANK[b.level] || b.row.count - a.row.count || a.row.domain.localeCompare(b.row.domain));
+      const visible = hideUnsafe ? rated.filter((r) => r.level === 'trusted' || r.level === 'unverified').map((r) => r.row) : rated.map((r) => r.row);
       const shown = expanded ? visible : visible.slice(0, COLLAPSED_LIMIT);
       const list = el(doc, 'ul', { style: 'list-style:none;margin:0;padding:0;' });
       for (const row of shown) {
@@ -406,12 +428,11 @@
         if (row.descriptions.length) a.setAttribute('title', row.descriptions.slice(0, 10).join('\n'));
         li.appendChild(a);
         const mark = trustStatus(row.domain, trust);
-        if (mark !== 'unknown') {
-          li.appendChild(el(doc, 'span', {
-            style: MUTED + 'font-size:12px;border:1px solid color-mix(in srgb, currentColor 25%, transparent);border-radius:4px;padding:0 5px;',
-            text: mark === 'trusted' ? t.trusted : t.untrusted,
-          }));
-        }
+        const badge = el(doc, 'span', {
+          style: 'font-size:12px;border:1px solid ' + TRUST_COLORS[mark].border + ';color:' + TRUST_COLORS[mark].color + ';border-radius:4px;padding:0 5px;',
+          text: t[mark],
+        });
+        li.appendChild(badge);
         if (row.urls.length) {
           const toggle = button(t.urls(row.count), () => {
             if (openDomains.has(row.domain)) openDomains.delete(row.domain);
@@ -618,7 +639,7 @@
     };
   }
 
-  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, detectGate, parseNotice, aggregate, buildSiteSearchUrl, run, strings, trustStatus, matchesList, normalizeDomain, TRUSTED_BASE, BLOCK_ID };
+  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, detectGate, parseNotice, aggregate, buildSiteSearchUrl, run, strings, trustStatus, matchesList, normalizeDomain, TRUSTED_BASE, TRUST_LEVELS, BLOCK_ID };
   globalThis.GoogleUnlocked = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

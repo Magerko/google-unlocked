@@ -22,16 +22,17 @@ const storage = {
 // The base list is inlined into core.js at build time; users can add their own lists.
 async function loadTrust() {
   const trusted = (await storage.get('userTrusted')) || [];
-  const untrusted = (await storage.get('userUntrusted')) || [];
+  const disputed = (await storage.get('userDisputed')) || [];
+  const malware = (await storage.get('userMalware')) || [];
   return {
     trust: {
       base: globalThis.GoogleUnlocked.TRUSTED_BASE,
-      user: { trusted, untrusted },
+      user: { trusted, disputed, malware },
     },
-    hideUntrusted: (await storage.get('hideUntrusted')) === true,
+    hideUnsafe: (await storage.get('hideUnsafe')) === true,
   };
 }
 
-loadTrust().then(({ trust, hideUntrusted }) => {
-  globalThis.GoogleUnlocked.run({ document, location, fetchNotice, storage, trust, hideUntrusted });
+loadTrust().then(({ trust, hideUnsafe }) => {
+  globalThis.GoogleUnlocked.run({ document, location, fetchNotice, storage, trust, hideUnsafe });
 });

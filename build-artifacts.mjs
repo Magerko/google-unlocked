@@ -1,5 +1,7 @@
-// Packs the Firefox build into an .xpi, which is a plain ZIP with manifest.json at the root.
-// The archive is written by hand so the build needs no extra dependencies.
+// Packs the builds into distributable archives.
+// The Firefox .xpi is a plain ZIP with manifest.json at the root; the Chrome build is a ZIP
+// that gets extracted and loaded unpacked. The archive is written by hand so the build
+// needs no extra dependencies.
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,8 +11,6 @@ const root = dirname(fileURLToPath(import.meta.url));
 const p = (...a) => join(root, ...a);
 
 const pkg = JSON.parse(readFileSync(p('package.json'), 'utf8'));
-const srcDir = p('dist/firefox');
-const outFile = p('dist', `google-unlocked-${pkg.version}.xpi`);
 
 const CRC_TABLE = (() => {
   const table = new Int32Array(256);
@@ -27,10 +27,6 @@ function crc32(buf) {
   for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
   return (c ^ -1) >>> 0;
 }
-
-// A fixed timestamp keeps the archive byte-identical across rebuilds.
-const DOS_TIME = 0;
-const DOS_DATE = 0x21;
 
 function collect(dir, base = '') {
   const out = [];
@@ -121,14 +117,18 @@ function buildZip(files) {
   return Buffer.concat([...chunks, cdBuf, end]);
 }
 
-const entries = collect(srcDir).map((f) => ({ ...f, mtime: statSync(f.full).mtimeMs }));
-// Firefox expects manifest.json to be the first entry in the archive.
-entries.sort((a, b) => {
-  if (a.rel === 'manifest.json') return -1;
-  if (b.rel === 'manifest.json') return 1;
-  return a.rel.localeCompare(b.rel);
-});
+function pack(srcDir, outFile) {
+  const entries = collect(srcDir).map((f) => ({ ...f, mtime: statSync(f.full).mtimeMs }));
+  // Firefox expects manifest.json to be the first entry in the archive.
+  entries.sort((a, b) => {
+    if (a.rel === 'manifest.json') return -1;
+    if (b.rel === 'manifest.json') return 1;
+    return a.rel.localeCompare(b.rel);
+  });
+  const zip = buildZip(entries);
+  writeFileSync(outFile, zip);
+  console.log(`${relative(root, outFile)} (${entries.length} files, ${zip.length} bytes)`);
+}
 
-const zip = buildZip(entries);
-writeFileSync(outFile, zip);
-console.log(`xpi: ${relative(root, outFile)} (${entries.length} files, ${zip.length} bytes)`);
+pack(p('dist/firefox'), p('dist', `google-unlocked-${pkg.version}.xpi`));
+pack(p('dist/chrome'), p('dist', `google-unlocked-${pkg.version}-chrome.zip`));

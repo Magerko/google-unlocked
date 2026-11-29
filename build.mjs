@@ -12,16 +12,16 @@ const matches = tlds.map((t) => `*://www.google.${t}/search*`);
 const trustedSites = JSON.parse(read('src/trusted-sites.json'));
 const base = {
   trusted: (trustedSites.trusted || []).map((d) => String(d).toLowerCase()),
-  untrusted: (trustedSites.untrusted || []).map((d) => String(d).toLowerCase()),
+  disputed: (trustedSites.disputed || []).map((d) => String(d).toLowerCase()),
+  malware: (trustedSites.malware || []).map((d) => String(d).toLowerCase()),
 };
 
 // The trusted list is data, not code, so it is inlined into the bundle at build time.
-const CORE_MARKER = '{ trusted: [], untrusted: [] }; // __TRUSTED_BASE__';
-const core = read('src/core.js').replace(
-  CORE_MARKER,
-  '/* inlined from src/trusted-sites.json */ ' + JSON.stringify(base),
-);
-if (!core.includes('src/trusted-sites.json')) throw new Error('trusted-sites marker not found in src/core.js');
+const CORE_MARKER = '/* __TRUSTED_BASE__ */ { trusted: [], disputed: [], malware: [] }';
+const coreSrc = read('src/core.js');
+if (!coreSrc.includes(CORE_MARKER)) throw new Error('trusted-sites marker not found in src/core.js');
+const core = coreSrc.replace(CORE_MARKER, '/* inlined from src/trusted-sites.json */ ' + JSON.stringify(base));
+if (core.includes('__TRUSTED_BASE__')) throw new Error('trusted-sites marker was not replaced');
 
 rmSync(p('dist'), { recursive: true, force: true });
 

@@ -1,11 +1,12 @@
 {
   "name": "google-unlocked",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "commonjs",
   "scripts": {
     "build": "node build.mjs",
-    "build:xpi": "node build.mjs && node build-xpi.mjs",
+    "build:artifacts": "node build.mjs && node build-artifacts.mjs",
+    "build:xpi": "node build.mjs && node build-artifacts.mjs",
     "test": "node --test test/*.test.js"
   },
   "devDependencies": {

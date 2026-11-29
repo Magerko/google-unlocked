@@ -29,17 +29,21 @@
 
   // The base list is inlined into core.js at build time; the user list lives in storage.
   async function loadTrust() {
-    const o = await api.storage.local.get(['userTrusted', 'userUntrusted', 'hideUntrusted']);
+    const o = await api.storage.local.get(['userTrusted', 'userDisputed', 'userMalware', 'hideUnsafe']);
     return {
       trust: {
         base: globalThis.GoogleUnlocked.TRUSTED_BASE,
-        user: { trusted: o.userTrusted || [], untrusted: o.userUntrusted || [] },
+        user: {
+          trusted: o.userTrusted || [],
+          disputed: o.userDisputed || [],
+          malware: o.userMalware || [],
+        },
       },
-      hideUntrusted: o.hideUntrusted === true,
+      hideUnsafe: o.hideUnsafe === true,
     };
   }
 
-  loadTrust().then(({ trust, hideUntrusted }) => {
+  loadTrust().then(({ trust, hideUnsafe }) => {
     globalThis.GoogleUnlocked.run({
       document,
       location,
@@ -49,7 +53,7 @@
       openWindow: openLumen,
       onGate: openLumen,
       trust,
-      hideUntrusted,
+      hideUnsafe,
     });
   });
 })();

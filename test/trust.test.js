@@ -23,39 +23,46 @@ test('matchesList: exact match and subdomains, not suffixes of other labels', ()
   assert.ok(!core.matchesList('', list));
 });
 
-test('trustStatus: unknown by default', () => {
-  assert.strictEqual(core.trustStatus('kinozal.tv', { base: { trusted: ['archive.org'], untrusted: [] } }), 'unknown');
-  assert.strictEqual(core.trustStatus('kinozal.tv', {}), 'unknown');
+test('trustStatus: unverified by default', () => {
+  assert.strictEqual(core.trustStatus('kinozal.tv', { base: { trusted: ['archive.org'], disputed: [], malware: [] } }), 'unverified');
+  assert.strictEqual(core.trustStatus('kinozal.tv', {}), 'unverified');
 });
 
 test('trustStatus: base list marks domains and their subdomains', () => {
-  const trust = { base: { trusted: ['archive.org'], untrusted: ['bad.example'] } };
+  const trust = { base: { trusted: ['archive.org'], disputed: ['dubious.org'], malware: ['bad.example'] } };
   assert.strictEqual(core.trustStatus('archive.org', trust), 'trusted');
   assert.strictEqual(core.trustStatus('web.archive.org', trust), 'trusted');
-  assert.strictEqual(core.trustStatus('bad.example', trust), 'untrusted');
-  assert.strictEqual(core.trustStatus('x.bad.example', trust), 'untrusted');
+  assert.strictEqual(core.trustStatus('dubious.org', trust), 'disputed');
+  assert.strictEqual(core.trustStatus('bad.example', trust), 'malware');
+  assert.strictEqual(core.trustStatus('x.bad.example', trust), 'malware');
 });
 
 test('trustStatus: user list overrides the base list in both directions', () => {
   const trust = {
-    base: { trusted: ['archive.org'], untrusted: ['bad.example'] },
-    user: { trusted: ['bad.example'], untrusted: ['archive.org'] },
+    base: { trusted: ['archive.org'], disputed: [], malware: ['bad.example'] },
+    user: { trusted: ['bad.example'], disputed: ['archive.org'], malware: [] },
   };
   assert.strictEqual(core.trustStatus('bad.example', trust), 'trusted');
-  assert.strictEqual(core.trustStatus('archive.org', trust), 'untrusted');
+  assert.strictEqual(core.trustStatus('archive.org', trust), 'disputed');
 });
 
 test('trustStatus: user list alone works without a base list', () => {
-  const trust = { user: { trusted: ['my.site'], untrusted: ['nope.site'] } };
+  const trust = { user: { trusted: ['my.site'], disputed: ['meh.site'], malware: ['nope.site'] } };
   assert.strictEqual(core.trustStatus('my.site', trust), 'trusted');
-  assert.strictEqual(core.trustStatus('nope.site', trust), 'untrusted');
-  assert.strictEqual(core.trustStatus('other.site', trust), 'unknown');
+  assert.strictEqual(core.trustStatus('meh.site', trust), 'disputed');
+  assert.strictEqual(core.trustStatus('nope.site', trust), 'malware');
+  assert.strictEqual(core.trustStatus('other.site', trust), 'unverified');
 });
 
-test('run: trusted and untrusted domains get a badge', async () => {
+test('trustStatus: the more dangerous mark wins inside one source', () => {
+  const trust = { user: { trusted: ['both.com'], disputed: ['both.com'], malware: ['both.com'] } };
+  assert.strictEqual(core.trustStatus('both.com', trust), 'malware');
+});
+
+test('run: every domain gets a rating badge', async () => {
   const { document } = parseHTML(fx('serp.html'));
   const storage = { get: async () => null, set: async () => {} };
-  const trust = { base: { trusted: ['kinozal.tv'], untrusted: ['nnmclub.to'] }, user: { trusted: [], untrusted: [] } };
+  const trust = { base: { trusted: ['kinozal.tv'], disputed: ['nnmclub.to'], malware: ['rezka-ua.pub'] }, user: { trusted: [], disputed: [], malware: [] } };
   await core.run({
     document,
     location: { href: 'https://www.google.com/search?q=wick' },
@@ -67,15 +74,15 @@ test('run: trusted and untrusted domains get a badge', async () => {
   });
   const block = document.getElementById(core.BLOCK_ID);
   const text = block.textContent;
-  assert.ok(text.includes('kinozal.tv'));
   assert.ok(text.includes('доверенный'), 'trusted badge is missing');
-  assert.ok(text.includes('недоверенный'), 'untrusted badge is missing');
+  assert.ok(text.includes('спорный'), 'disputed badge is missing');
+  assert.ok(text.includes('малварь'), 'malware badge is missing');
 });
 
-test('run: hideUntrusted removes untrusted domains from the list', async () => {
+test('run: results are sorted by rating, safest first', async () => {
   const { document } = parseHTML(fx('serp.html'));
   const storage = { get: async () => null, set: async () => {} };
-  const trust = { base: { trusted: ['kinozal.tv'], untrusted: ['nnmclub.to', 'rezka-ua.pub'] }, user: { trusted: [], untrusted: [] } };
+  const trust = { base: { trusted: ['rezka-ua.pub'], disputed: ['nnmclub.to'], malware: ['1337x.unblockninja.com'] }, user: { trusted: [], disputed: [], malware: [] } };
   await core.run({
     document,
     location: { href: 'https://www.google.com/search?q=wick' },
@@ -84,10 +91,28 @@ test('run: hideUntrusted removes untrusted domains from the list', async () => {
     sleep: async () => {},
     DOMParser,
     trust,
-    hideUntrusted: true,
+  });
+  const block = document.getElementById(core.BLOCK_ID);
+  const domains = [...block.querySelectorAll('li > a:first-child')].map((a) => a.textContent);
+  assert.deepStrictEqual(domains, ['rezka-ua.pub', 'kinozal.tv', 'nnmclub.to', '1337x.unblockninja.com']);
+});
+
+test('run: hideUnsafe removes disputed and malware domains', async () => {
+  const { document } = parseHTML(fx('serp.html'));
+  const storage = { get: async () => null, set: async () => {} };
+  const trust = { base: { trusted: ['kinozal.tv'], disputed: ['nnmclub.to'], malware: ['rezka-ua.pub'] }, user: { trusted: [], disputed: [], malware: [] } };
+  await core.run({
+    document,
+    location: { href: 'https://www.google.com/search?q=wick' },
+    fetchNotice: async () => ({ status: 200, url: 'x', html: fx('notice.html') }),
+    storage,
+    sleep: async () => {},
+    DOMParser,
+    trust,
+    hideUnsafe: true,
   });
   const text = document.getElementById(core.BLOCK_ID).textContent;
   assert.ok(text.includes('kinozal.tv'), 'trusted domain must stay visible');
-  assert.ok(!text.includes('nnmclub.to'), 'untrusted domain must be hidden');
-  assert.ok(!text.includes('rezka-ua.pub'), 'untrusted domain must be hidden');
+  assert.ok(!text.includes('nnmclub.to'), 'disputed domain must be hidden');
+  assert.ok(!text.includes('rezka-ua.pub'), 'malware domain must be hidden');
 });
