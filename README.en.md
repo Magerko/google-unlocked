@@ -55,7 +55,7 @@ Do not enable several copies of Google Unlocked at once.
 ### Building from source
 
 ```powershell
-git clone https://github.com/Stintik-123/google-unlocked.git
+git clone https://github.com/Magerko/google-unlocked.git
 cd google-unlocked
 npm ci
 npm run build
@@ -160,4 +160,4 @@ The Chrome / Edge build ID: `mifgnjonedpicacfieeabbfpffednjif` (pass your own ID
 
 `dist/` builds, dependencies and the virtual environment are generated locally and are not part of Git.
 
-The project is based on [Ibit-to/google-unlocked](https://github.com/Ibit-to/google-unlocked). The models and recognition parameters come from [Free AI ReCaptcha Solver by Raptor](https://github.com/CaptchaRaptor/captchaplugin); their MIT license is preserved in [native/models/LICENSE](native/models/LICENSE).
+A fork of [Magerko/google-unlocked](https://github.com/Magerko/google-unlocked), based on [Ibit-to/google-unlocked](https://github.com/Ibit-to/google-unlocked). The models and recognition parameters come from [Free AI ReCaptcha Solver by Raptor](https://github.com/CaptchaRaptor/captchaplugin); their MIT license is preserved in [native/models/LICENSE](native/models/LICENSE).

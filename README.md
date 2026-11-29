@@ -55,7 +55,7 @@
 ### Сборка из исходников
 
 ```powershell
-git clone https://github.com/Stintik-123/google-unlocked.git
+git clone https://github.com/Magerko/google-unlocked.git
 cd google-unlocked
 npm ci
 npm run build
@@ -160,4 +160,4 @@ ID сборки Chrome / Edge: `mifgnjonedpicacfieeabbfpffednjif` (свой ID �
 
 Сборки `dist/`, зависимости и виртуальное окружение генерируются локально и не входят в Git.
 
-Проект основан на [Ibit-to/google-unlocked](https://github.com/Ibit-to/google-unlocked). Модели и параметры распознавания происходят из [Free AI ReCaptcha Solver by Raptor](https://github.com/CaptchaRaptor/captchaplugin); их лицензия MIT сохранена в [native/models/LICENSE](native/models/LICENSE).
+Форк [Magerko/google-unlocked](https://github.com/Magerko/google-unlocked), основанный на [Ibit-to/google-unlocked](https://github.com/Ibit-to/google-unlocked). Модели и параметры распознавания происходят из [Free AI ReCaptcha Solver by Raptor](https://github.com/CaptchaRaptor/captchaplugin); их лицензия MIT сохранена в [native/models/LICENSE](native/models/LICENSE).
