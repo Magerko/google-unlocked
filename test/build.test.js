@@ -58,11 +58,12 @@ test('versions agree everywhere', () => {
   assert.strictEqual(/@version\s+(\S+)/.exec(read('userscript/header.js'))[1], version);
 });
 
-test('manifest: Firefox ESR 128 is supported, Android is not declared', () => {
+test('manifest: Firefox ESR 128 and Android 142 are supported', () => {
   const bss = JSON.parse(read('extension/manifest.template.json')).browser_specific_settings;
-  assert.deepStrictEqual(Object.keys(bss), ['gecko']);
+  assert.deepStrictEqual(Object.keys(bss), ['gecko', 'gecko_android']);
   assert.strictEqual(bss.gecko.strict_min_version, '128.0');
   assert.deepStrictEqual(bss.gecko.data_collection_permissions, { required: ['none'] });
+  assert.strictEqual(bss.gecko_android.strict_min_version, '142.0');
 });
 
 test('release workflow: actions are pinned, only publish may write', () => {

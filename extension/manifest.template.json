@@ -61,6 +61,9 @@
           "none"
         ]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
   },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjfhfVvxrG8MWTmU2JgqCjZBKnm0Wu+ZgqWbxDM//g3TNGqaoixt2KwVckr8KSAvERt7D2x+80Od6dzwxswOFmYeFvtSmyAzzRDPyscdw0NrwMSn52k0Z/kgnzh5aAhugcsyg0X/rzDjiIMe10mV6tXE4uPxGEpyZjZV+DVVtJdmPakQA9qg0/8HTS3Ri2a36EFoPztlQJ4utkxjFBNmtEnWNHm9sSckdo6km4FcR9pvVUNtvkmE9RPX3gGExXGB/FhhQ2qa0emvwngiXUUY0j/pLVZBiOwv/j3khfTP8EiLCvGDjaRAxamLtDrFbYuZo3BxNxU4OPuE9e69fqIZlRQIDAQAB"

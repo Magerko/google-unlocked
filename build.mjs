@@ -42,6 +42,7 @@ for (const target of ['chrome', 'firefox']) {
     delete manifest.background.service_worker;
     delete manifest.key;
     manifest.background.scripts = ['core.js', 'captcha-background.js', 'background.js'];
+    if (!manifest.browser_specific_settings.gecko_android) throw new Error('firefox manifest is missing gecko_android');
   }
   writeFileSync(p(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   writeFileSync(p(out, 'core.js'), core);

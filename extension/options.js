@@ -83,6 +83,7 @@
   };
 
   const $ = (id) => document.getElementById(id);
+  if (navigator?.userAgent?.includes('Android')) document.body.classList.add('android');
   let lang = 'en';
 
   function applyLang(choice) {

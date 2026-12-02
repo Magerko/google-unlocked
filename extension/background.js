@@ -284,7 +284,7 @@ async function focusTab(tabId, windowId) {
   const tab = await getTab(tabId);
   if (!tab) return false;
   await api.tabs.update(tabId, { active: true });
-  await api.windows.update(windowId !== undefined ? windowId : tab.windowId, { focused: true });
+  if (api.windows) await api.windows.update(windowId !== undefined ? windowId : tab.windowId, { focused: true });
   return true;
 }
 
