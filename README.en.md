@@ -40,8 +40,8 @@ You only need to build from source if you want to change the code or check the b
 ## Requirements
 
 - For building and tests: Node.js 22+ and npm.
-- For local captcha solving: Windows 10/11, Python 3.12 and Windows PowerShell 5.1.
-- Firefox 128+ or a current Chrome / Edge.
+- For local captcha solving: Windows 10/11, Python 3.12 and Windows PowerShell 5.1. The feature is desktop-only — on Android captchas are solved manually.
+- Firefox 128+ (Android: 142+) or a current Chrome / Edge.
 
 The extension works without the local handler too, but then the captcha has to be solved by hand. The handler installer targets Windows.
 
@@ -265,6 +265,7 @@ All DOM output is built with `createElement` / `textContent` / `setAttribute`, w
 - Only reCAPTCHA v2 with 3×3 grids, loaded as tiles, and 4×4 challenge images supported by the model are supported. Other captcha types are not supported, and the recognition may be wrong.
 - Automatic solving only works on the Lumen check page. Anubis is solved by the browser itself.
 - Captcha images are passed to the local process through Native Messaging. This implementation does not send the images to a third-party recognition service.
+- On Android (Firefox 142+) the local handler is unavailable: Native Messaging is not supported, automatic captcha solving is disabled, captchas are solved manually.
 
 ## If something does not work
 

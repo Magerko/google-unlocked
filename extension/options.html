@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Google Unlocked</title>
 <style>
   body { font: 14px/1.5 system-ui, sans-serif; max-width: 520px; margin: 24px; }
@@ -14,6 +15,12 @@
   .hint { opacity: .7; font-size: 12px; }
   select { padding: 4px; margin: 6px 0; }
   .lang { display: flex; align-items: center; gap: 8px; }
+  .android #native-ui { display: none; }
+  @media (max-width: 480px) {
+    body { margin: 12px; }
+    .lang { flex-wrap: wrap; }
+    .lang select { flex: 1; }
+  }
 </style>
 </head>
 <body>
@@ -34,10 +41,12 @@
 <button id="save" type="button"></button><span id="status"></span>
 <p><a id="link" href="https://lumendatabase.org/pages/researchers#key" target="_blank" rel="noopener noreferrer"></a></p>
 <hr>
-<label><input id="auto-captcha" type="checkbox" style="width:auto"> <span id="auto-captcha-label"></span></label>
-<p id="extension-note"></p>
-<button id="test-models" type="button"></button>
-<p id="model-status" role="status"></p>
+<div id="native-ui">
+  <label><input id="auto-captcha" type="checkbox" style="width:auto"> <span id="auto-captcha-label"></span></label>
+  <p id="extension-note"></p>
+  <button id="test-models" type="button"></button>
+  <p id="model-status" role="status"></p>
+</div>
 <hr>
 <fieldset>
   <legend id="trust-legend"></legend>
