@@ -39,18 +39,31 @@
     }
   }
 
-  loadSettings().then(({ trust, hideUnsafe, language }) => {
-    globalThis.GoogleUnlocked.run({
-      document,
-      location,
-      fetchNotice,
-      storage,
-      gateMode: 'tab',
-      openWindow: openLumen,
-      onGate: openLumen,
-      trust,
-      hideUnsafe,
-      language,
+  let started = false;
+
+  function start() {
+    if (started) return;
+    started = true;
+    loadSettings().then(({ trust, hideUnsafe, language }) => {
+      globalThis.GoogleUnlocked.run({
+        document,
+        location,
+        fetchNotice,
+        storage,
+        gateMode: 'tab',
+        openWindow: openLumen,
+        onGate: openLumen,
+        trust,
+        hideUnsafe,
+        language,
+      });
     });
-  });
+  }
+
+  if (document.visibilityState !== 'hidden') start();
+  else {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') start();
+    }, { once: true });
+  }
 })();

@@ -6,6 +6,10 @@
   // Chrome and Firefox wordings for a native host that is not registered.
   const NOT_INSTALLED = /native messaging host not found|no such native application/i;
   let nativeUnavailable = false;
+  const platform = Promise.resolve().then(() => api.runtime.getPlatformInfo()).catch(() => null);
+  platform.then((info) => {
+    if (info && info.os === 'android') nativeUnavailable = 'Native Messaging недоступен на Android';
+  });
   function infer(payload) {
     clearTimeout(idle);
     if (nativeUnavailable) return Promise.resolve({ error: nativeUnavailable });
@@ -51,6 +55,7 @@
   api.runtime.onMessage.addListener((message, sender, respond) => {
     if (!['captchaConfig', 'captchaInfer', 'captchaTest', 'captchaStatus'].includes(message?.type)) return false;
     (async () => {
+      await platform;
       const optionsPage = sender.url === api.runtime.getURL('options.html');
       if (message.type === 'captchaTest') {
         if (!optionsPage) throw new Error('Недопустимый источник');

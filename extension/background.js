@@ -6,6 +6,11 @@ const GU = globalThis.GoogleUnlocked;
 const LUMEN = 'https://lumendatabase.org/';
 const LOAD_TIMEOUT_MS = 20000;
 const IDLE_CLOSE_MS = 20000;
+const OWNED_KEY = 'ownedLumenTab';
+const STARTUP_CLEANUP_MS = 60000;
+let startupActive = false;
+let startupTimer = null;
+const freshTabs = new Set();
 
 // The service worker can be killed at any time, so state lives in storage.session
 // (with an in-memory fallback if a browser lacks it).
@@ -81,7 +86,8 @@ async function settle(tabId) {
 
 async function getLumenTab(sender) {
   const state = await loadState();
-  const tabs = await api.tabs.query({ url: LUMEN + '*' });
+  const found = await api.tabs.query({ url: LUMEN + '*' });
+  const tabs = startupActive ? found.filter((t) => freshTabs.has(t.id)) : found;
   let tab = tabs.find((t) => t.id === state.ownedTabId) || tabs[0];
   if (state.ownedTabId && !tabs.some((t) => t.id === state.ownedTabId)) delete state.ownedTabId;
   if (!tab) {
@@ -93,6 +99,8 @@ async function getLumenTab(sender) {
     }
     tab = await api.tabs.create(props);
     state.ownedTabId = tab.id;
+    freshTabs.add(tab.id);
+    await api.storage.local.set({ [OWNED_KEY]: Date.now() });
   }
   await saveState(state);
   return tab.id;
@@ -267,6 +275,7 @@ async function maybeClose() {
   if (!tab) {
     delete state.ownedTabId;
     await saveState(state);
+    await api.storage.local.remove(OWNED_KEY);
     return;
   }
   if (tab.active || isCaptchaUrl(tab.url) || (state.waiting && state.waiting.lumenTabId === tab.id)) {
@@ -278,6 +287,7 @@ async function maybeClose() {
   try {
     await api.tabs.remove(tab.id);
   } catch (e) { /* already gone */ }
+  await api.storage.local.remove(OWNED_KEY);
 }
 
 async function focusTab(tabId, windowId) {
@@ -317,7 +327,48 @@ async function onLumenTabUpdated(tabId, info, tab) {
   scheduleClose();
 }
 
+async function closeRestoredTabs() {
+  if (!startupActive) return;
+  const o = await api.storage.local.get(OWNED_KEY);
+  if (!o[OWNED_KEY]) return;
+  const state = await loadState();
+  const tabs = await api.tabs.query({ url: LUMEN + '*' });
+  let closed = false;
+  for (const tab of tabs) {
+    if (tab.id == null || freshTabs.has(tab.id) || tab.id === state.ownedTabId) continue;
+    try {
+      await api.tabs.remove(tab.id);
+      closed = true;
+    } catch (e) { /* already gone */ }
+  }
+  return closed;
+}
+
+let cleanupTimer = null;
+
+function scheduleCleanup() {
+  if (!startupActive || cleanupTimer) return;
+  cleanupTimer = setTimeout(() => {
+    cleanupTimer = null;
+    closeRestoredTabs().catch(() => {});
+  }, 300);
+}
+
+function armStartupCleanup() {
+  startupActive = true;
+  clearTimeout(startupTimer);
+  startupTimer = setTimeout(() => {
+    startupActive = false;
+    freshTabs.clear();
+    api.storage.local.remove(OWNED_KEY).catch(() => {});
+  }, STARTUP_CLEANUP_MS);
+  closeRestoredTabs().catch(() => {});
+}
+
+if (api.runtime.onStartup) api.runtime.onStartup.addListener(armStartupCleanup);
+
 api.tabs.onUpdated.addListener((tabId, info, tab) => {
+  if (info.url || info.status === 'complete') scheduleCleanup();
   onLumenTabUpdated(tabId, info, tab).catch(() => {});
 });
 
@@ -333,6 +384,8 @@ api.tabs.onRemoved.addListener(async (tabId) => {
     changed = true;
   }
   if (changed) await saveState(state);
+  freshTabs.delete(tabId);
+  if (!state.ownedTabId) await api.storage.local.remove(OWNED_KEY);
 });
 
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {

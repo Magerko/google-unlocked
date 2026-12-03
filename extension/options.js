@@ -83,7 +83,14 @@
   };
 
   const $ = (id) => document.getElementById(id);
-  if (navigator?.userAgent?.includes('Android')) document.body.classList.add('android');
+  const platform = api.runtime.getPlatformInfo ? api.runtime.getPlatformInfo() : Promise.resolve(null);
+  platform.then((info) => {
+    if ((info && info.os === 'android') || (!info && (navigator.userAgent || '').includes('Android'))) {
+      document.body.classList.add('android');
+    }
+  }).catch(() => {
+    if ((navigator.userAgent || '').includes('Android')) document.body.classList.add('android');
+  });
   let lang = 'en';
 
   function applyLang(choice) {
