@@ -79,11 +79,110 @@ async function settle(tabId) {
   return 'anubis';
 }
 
+// Navigates a tab and resolves once the whole redirect chain has finished loading.
+async function navigateTab(tabId, url) {
+  let targetOrigin = '';
+  try {
+    targetOrigin = new URL(url).origin;
+  } catch (e) { /* the caller already validated it */ }
+  const lumenOrigin = new URL(LUMEN).origin;
+  const targetIsLumen = targetOrigin === lumenOrigin;
+  const targetAbout = url === LUMEN + 'pages/about';
+  let cleanup = () => {};
+  const done = new Promise((resolve) => {
+    let timer;
+    let loading = false;
+    const onUpdated = (id, info) => {
+      if (id !== tabId) return;
+      if (info.status === 'loading') {
+        loading = true;
+        return;
+      }
+      if (info.status !== 'complete' || !loading) return;
+      getTab(tabId).then((tab) => {
+        if (!tab) {
+          cleanup();
+          resolve(false);
+          return;
+        }
+        // A new tab may finish its about page after update() has already been called; that is not our navigation.
+        if (tab.url === LUMEN + 'pages/about') {
+          if (targetAbout) {
+            cleanup();
+            resolve(true);
+          }
+          return;
+        }
+        try {
+          if (targetIsLumen) {
+            cleanup();
+            resolve(true);
+            return;
+          }
+          const final = new URL(tab.url);
+          // A redirect can briefly look complete on the Google side; wait for the real destination,
+          // unless Google already shows an error/rate-limit page.
+          if (final.origin === targetOrigin) {
+            if (/^\/(sorry|httpservice|recaptcha|search|goto)(\/|$)/.test(final.pathname)) {
+              cleanup();
+              resolve(true);
+            }
+            return;
+          }
+        } catch (e) { /* about:blank and error pages are handled by the caller */ }
+        cleanup();
+        resolve(true);
+      });
+    };
+    const onRemoved = (id) => {
+      if (id === tabId) {
+        cleanup();
+        resolve(false);
+      }
+    };
+    cleanup = () => {
+      clearTimeout(timer);
+      api.tabs.onUpdated.removeListener(onUpdated);
+      api.tabs.onRemoved.removeListener(onRemoved);
+    };
+    timer = setTimeout(() => {
+      cleanup();
+      resolve(true);
+    }, LOAD_TIMEOUT_MS);
+    api.tabs.onUpdated.addListener(onUpdated);
+    api.tabs.onRemoved.addListener(onRemoved);
+  });
+  try {
+    await api.tabs.update(tabId, { url });
+  } catch (e) {
+    cleanup();
+    throw e;
+  }
+  return done;
+}
+
 async function getLumenTab(sender) {
   const state = await loadState();
   const tabs = await api.tabs.query({ url: LUMEN + '*' });
-  let tab = tabs.find((t) => t.id === state.ownedTabId) || tabs[0];
-  if (state.ownedTabId && !tabs.some((t) => t.id === state.ownedTabId)) delete state.ownedTabId;
+  let recovered = null;
+  if (state.ownedTabId && !tabs.some((t) => t.id === state.ownedTabId)) {
+    const stale = await getTab(state.ownedTabId);
+    delete state.ownedTabId;
+    if (stale) {
+      if (stale.active) {
+        // A tab the user is on must not disappear; bring it back to Lumen and reuse it.
+        try {
+          await api.tabs.update(stale.id, { url: LUMEN + 'pages/about' });
+          recovered = stale;
+        } catch (e) { /* fall through to a fresh tab */ }
+      } else {
+        try {
+          await api.tabs.remove(stale.id);
+        } catch (e) { /* already gone */ }
+      }
+    }
+  }
+  let tab = recovered || tabs.find((t) => t.id === state.ownedTabId) || tabs[0];
   if (!tab) {
     // pages/about is outside Lumen's notices/search rate limit.
     const props = { url: LUMEN + 'pages/about', active: false };
@@ -93,6 +192,8 @@ async function getLumenTab(sender) {
     }
     tab = await api.tabs.create(props);
     state.ownedTabId = tab.id;
+  } else if (recovered) {
+    state.ownedTabId = recovered.id;
   }
   await saveState(state);
   return tab.id;
@@ -217,6 +318,102 @@ async function loadViaTab(id, sender) {
   return { gate: st === 'ok' ? 'anubis' : st, lumenTabId: tabId };
 }
 
+// A failed /goto leaves the shared tab on Google; put it back where it was, or remove an owned tab.
+async function restoreLumenTab(tabId, previousUrl) {
+  const target = previousUrl && previousUrl.startsWith(LUMEN) ? previousUrl : LUMEN + 'pages/about';
+  const back = await navigateTab(tabId, target).catch(() => false);
+  let tab = await getTab(tabId);
+  if (back && tab && tab.url.startsWith(LUMEN)) return;
+  const state = await loadState();
+  if (state.ownedTabId !== tabId) return;
+  if (tab) {
+    try {
+      await api.tabs.remove(tabId);
+    } catch (e) { /* already gone */ }
+  }
+  delete state.ownedTabId;
+  await saveState(state);
+}
+
+// Google wraps complaint links in /goto. Only a navigation reveals the Lumen notice id behind that redirect.
+async function loadViaGoto(gotoUrl, sender) {
+  const pre = await peekBudget('lumenBudget');
+  if (pre.limited === 'hour') return pre;
+  const tabId = await getLumenTab(sender);
+  const state = await loadState();
+  let tab = await getTab(tabId);
+  if (!tab) throw new Error('Lumen tab was closed');
+  // Never navigate a tab that is already waiting for the user to pass Lumen's check.
+  if (isCaptchaUrl(tab.url) || (state.waiting && state.waiting.lumenTabId === tabId)) {
+    await addWaiter(tabId, sender);
+    return {
+      gate: isCaptchaUrl(tab.url) ? 'captcha' : 'anubis',
+      id: GU.parseNoticeIdFromUrl(tab.url) || undefined,
+      lumenTabId: tabId,
+    };
+  }
+  const before = await settle(tabId);
+  if (before === 'gone') throw new Error('Lumen tab was closed');
+  if (before === 'captcha' || before === 'anubis') {
+    tab = await getTab(tabId);
+    await addWaiter(tabId, sender);
+    return { gate: before, id: GU.parseNoticeIdFromUrl(tab && tab.url) || undefined, lumenTabId: tabId };
+  }
+  const v = await reserve('lumenBudget');
+  if (v.limited) return v;
+  tab = await getTab(tabId);
+  if (!tab) throw new Error('Lumen tab was closed');
+  const previousUrl = tab.url;
+  const loaded = await navigateTab(tabId, gotoUrl);
+  if (!loaded) {
+    console.warn('[Google Unlocked] goto tab was closed');
+    throw new Error('Lumen tab was closed');
+  }
+  const st = await settle(tabId);
+  tab = await getTab(tabId);
+  if (!tab) throw new Error('Lumen tab was closed');
+  const id = GU.parseNoticeIdFromUrl(tab.url);
+  if (st === 'captcha' || st === 'anubis' || isCaptchaUrl(tab.url)) {
+    await addWaiter(tabId, sender);
+    return { gate: st === 'ok' ? 'captcha' : st, id: id || undefined, lumenTabId: tabId };
+  }
+  if (st === 'gone') throw new Error('Lumen tab was closed');
+  if (!id) {
+    // The redirect did not end on a Lumen notice (Google error page, removed legacy target, ...).
+    await restoreLumenTab(tabId, previousUrl).catch(() => {});
+    return { status: 502, url: tab.url, html: '' };
+  }
+  if (!/lumendatabase\.org\/notices\/\d+/i.test(tab.url)) {
+    // An old /notice.cgi?sID= link still names the Lumen notice, but the tab may not be on Lumen.
+    let host = '';
+    try {
+      host = new URL(tab.url).hostname;
+    } catch (e) { /* keep the empty host and let loadViaTab handle it */ }
+    if (!/(^|\.)lumendatabase\.org$/i.test(host)) {
+      const ok = await navigateTab(tabId, LUMEN + 'notices/' + id);
+      if (!ok) throw new Error('Lumen tab was closed');
+      const navTab = await getTab(tabId);
+      if (!navTab || !navTab.url.startsWith(LUMEN)) {
+        await restoreLumenTab(tabId, previousUrl).catch(() => {});
+        return { status: 502, url: navTab ? navTab.url : '', html: '' };
+      }
+    }
+    const res = await loadViaTab(id, sender);
+    return res && typeof res === 'object' ? { ...res, id: res.id || id } : res;
+  }
+  const [r] = await api.scripting.executeScript({
+    target: { tabId },
+    func: () => (document.documentElement ? document.documentElement.outerHTML : ''),
+  });
+  const html = (r && r.result) || '';
+  const gate = GU.detectGate(html, tab.url);
+  if (gate) {
+    await addWaiter(tabId, sender);
+    return { gate, id, lumenTabId: tabId };
+  }
+  return { status: 200, url: tab.url, html, id };
+}
+
 async function loadViaToken(id, token) {
   const v = await reserve('tokenBudget', GU.LIMITS_TOKEN);
   if (v.limited) return v;
@@ -246,12 +443,18 @@ async function loadNotice(id, sender) {
 // Requests go through the tab strictly one after another.
 let chain = Promise.resolve();
 let closeTimer = null;
+let activeJobs = 0;
 
-function enqueue(id, sender) {
-  const job = chain.then(() => loadNotice(id, sender));
-  job.catch((e) => console.warn('[Google Unlocked] notice', id, String((e && e.message) || e)));
+function enqueue(task, sender) {
+  const label = task.gotoUrl ? 'goto' : task.id;
+  activeJobs++;
+  const job = chain.then(() => (task.gotoUrl ? loadViaGoto(task.gotoUrl, sender) : loadNotice(task.id, sender)));
+  job.catch((e) => console.warn('[Google Unlocked] notice', label, String((e && e.message) || e)));
   chain = job.catch(() => {});
-  job.finally(scheduleClose).catch(() => {});
+  job.finally(() => {
+    activeJobs--;
+    scheduleClose();
+  }).catch(() => {});
   return job;
 }
 
@@ -261,8 +464,17 @@ function scheduleClose() {
 }
 
 async function maybeClose() {
+  // Never close the fetch tab while another complaint is being loaded through it.
+  if (activeJobs > 0) {
+    scheduleClose();
+    return;
+  }
   const state = await loadState();
   if (!state.ownedTabId) return;
+  if (activeJobs > 0) {
+    scheduleClose();
+    return;
+  }
   const tab = await getTab(state.ownedTabId);
   if (!tab) {
     delete state.ownedTabId;
@@ -273,8 +485,20 @@ async function maybeClose() {
     scheduleClose();
     return;
   }
+  if (activeJobs > 0) {
+    scheduleClose();
+    return;
+  }
   delete state.ownedTabId;
   await saveState(state);
+  if (activeJobs > 0) {
+    // A request arrived while the state was being saved; keep the tab for it.
+    const next = await loadState();
+    next.ownedTabId = tab.id;
+    await saveState(next);
+    scheduleClose();
+    return;
+  }
   try {
     await api.tabs.remove(tab.id);
   } catch (e) { /* already gone */ }
@@ -335,6 +559,20 @@ api.tabs.onRemoved.addListener(async (tabId) => {
   if (changed) await saveState(state);
 });
 
+// A goto link is only accepted from the Google page that produced it, so the message cannot become an open proxy.
+function isAllowedGoto(url, sender) {
+  const pageUrl = sender && ((sender.tab && sender.tab.url) || sender.url);
+  if (!pageUrl) return false;
+  try {
+    const target = new URL(url);
+    const page = new URL(pageUrl);
+    return (target.protocol === 'http:' || target.protocol === 'https:') &&
+      target.origin === page.origin && target.pathname === '/goto' && target.searchParams.has('url');
+  } catch (e) {
+    return false;
+  }
+}
+
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return false;
   if (msg.type === 'openLumen') {
@@ -342,11 +580,19 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg.type !== 'fetchNotice') return false;
+  if (msg.gotoUrl !== undefined) {
+    if (typeof msg.gotoUrl !== 'string' || !isAllowedGoto(msg.gotoUrl, sender)) {
+      sendResponse({ error: 'bad goto url' });
+      return false;
+    }
+    enqueue({ gotoUrl: msg.gotoUrl }, sender).then(sendResponse, (e) => sendResponse({ error: String((e && e.message) || e) }));
+    return true;
+  }
   // Only digits are allowed so this can never become an open proxy.
   if (typeof msg.id !== 'string' || !/^\d+$/.test(msg.id)) {
     sendResponse({ error: 'bad id' });
     return false;
   }
-  enqueue(msg.id, sender).then(sendResponse, (e) => sendResponse({ error: String((e && e.message) || e) }));
+  enqueue({ id: msg.id }, sender).then(sendResponse, (e) => sendResponse({ error: String((e && e.message) || e) }));
   return true;
 });

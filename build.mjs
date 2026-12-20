@@ -9,6 +9,7 @@ const read = (f) => toLf(readFileSync(p(f), 'utf8'));
 
 const tlds = JSON.parse(read('src/google-domains.json'));
 const matches = tlds.map((t) => `*://www.google.${t}/search*`);
+const connects = ['lumendatabase.org', ...tlds.map((t) => `www.google.${t}`)];
 
 const trustedSites = JSON.parse(read('src/trusted-sites.json'));
 // The base list keeps its sources and dates, so the badge can show where a verdict comes from.
@@ -21,7 +22,9 @@ const base = {
 
 // The trusted list is data, not code, so it is inlined into the bundle at build time.
 const core = inlineBase(read('src/core.js'), base);
-const header = read('userscript/header.js').replace('// __MATCHES__', () => matches.map((m) => `// @match        ${m}`).join('\n'));
+const header = read('userscript/header.js')
+  .replace('// __MATCHES__', () => matches.map((m) => `// @match        ${m}`).join('\n'))
+  .replace('// __CONNECTS__', () => connects.map((h) => `// @connect      ${h}`).join('\n'));
 const userscript = header + `\n(function () {\n'use strict';\n${core}\n${read('userscript/glue.js')}\n})();\n`;
 // A broken bundle must fail the build, not the user's page.
 assertParses(core, 'core.js');

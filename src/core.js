@@ -20,6 +20,7 @@
       unavailable: (n) => `Недоступно: ${n}`,
       reasonError: (m) => `ошибка: ${m}`,
       reasonGone: 'недоступна (удалена или скрыта в Lumen)',
+      reasonRedirect: 'редирект Google не привёл к жалобе Lumen',
       urls: (n) => `${n} URL`,
       search: 'искать на сайте',
       vtTitle: 'Проверить домен на VirusTotal',
@@ -50,6 +51,7 @@
       unavailable: (n) => `Недоступно: ${n}`,
       reasonError: (m) => `помилка: ${m}`,
       reasonGone: 'недоступна (видалена або прихована в Lumen)',
+      reasonRedirect: 'редирект Google не привів до скарги Lumen',
       urls: (n) => `${n} URL`,
       search: 'шукати на сайті',
       vtTitle: 'Перевірити домен на VirusTotal',
@@ -80,6 +82,7 @@
       unavailable: (n) => `Unavailable: ${n}`,
       reasonError: (m) => `error: ${m}`,
       reasonGone: 'unavailable (removed or hidden in Lumen)',
+      reasonRedirect: 'Google redirect did not reach a Lumen notice',
       urls: (n) => `${n} URL${n === 1 ? '' : 's'}`,
       search: 'search this site',
       vtTitle: 'Check the domain on VirusTotal',
@@ -181,6 +184,104 @@
       if (m && !seen.has(m[1])) {
         seen.add(m[1]);
         out.push(m[1]);
+      }
+    }
+    return out;
+  }
+
+  // Google wrapped the complaint links in a /goto redirect: the Lumen address is no longer in the href.
+  // The notice text still names LumenDatabase, so I take the links around that marker and leave out result links.
+  function findNoticeRoots(doc) {
+    const roots = [];
+    const seen = new Set();
+    const root = doc.documentElement || doc.body;
+    if (!root || typeof doc.createTreeWalker !== 'function') return roots;
+    const walker = doc.createTreeWalker(root, 4);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!/Lumen\s*Database/i.test(node.nodeValue || '')) continue;
+      let el = node.parentElement;
+      for (let depth = 0; el && depth < 6; depth++, el = el.parentElement) {
+        if (el === doc.body || el === doc.documentElement) break;
+        if (el.querySelector('a[href]')) {
+          // Results can mention Lumen Database too; their links are not complaints.
+          if (el.closest && el.closest('#search, #rso')) continue;
+          if (!seen.has(el)) {
+            seen.add(el);
+            roots.push(el);
+          }
+          break;
+        }
+      }
+    }
+    return roots;
+  }
+
+  function toGotoUrl(raw, base) {
+    if (!raw) return null;
+    let u;
+    let page;
+    try {
+      u = new URL(raw, base);
+      page = new URL(base);
+    } catch (e) {
+      return null;
+    }
+    if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.origin !== page.origin || u.pathname !== '/goto' || !u.searchParams.has('url')) return null;
+    return u.href;
+  }
+
+  function parseNoticeIdFromUrl(value) {
+    let text = String(value || '');
+    for (let i = 0; i < 5; i++) {
+      const m = /lumendatabase\.org\/notices\/(\d+)/i.exec(text);
+      if (m) return m[1];
+      let next;
+      try {
+        next = decodeURIComponent(text);
+      } catch (e) {
+        break;
+      }
+      if (next === text) break;
+      text = next;
+    }
+    try {
+      const u = new URL(text);
+      if (/(^|\.)(lumendatabase|chillingeffects)\.org$/i.test(u.hostname)) {
+        const sid = u.searchParams.get('sID');
+        if (sid && /^\d+$/.test(sid)) return sid;
+      }
+    } catch (e) { /* not a URL */ }
+    return null;
+  }
+
+  // Direct notice links and /goto complaint links, in page order.
+  function findNoticeLinks(doc, loc) {
+    const base = (loc && loc.href) || doc.baseURI || 'https://www.google.com/';
+    const roots = findNoticeRoots(doc);
+    const gotoLinks = new Set();
+    for (const root of roots) {
+      for (const a of root.querySelectorAll('a[href]')) {
+        if (toGotoUrl(a.getAttribute('href') || '', base)) gotoLinks.add(a);
+      }
+    }
+    const seenIds = new Set();
+    const seenGoto = new Set();
+    const out = [];
+    for (const a of doc.querySelectorAll('a[href]')) {
+      const raw = a.getAttribute('href') || '';
+      const m = NOTICE_HREF.exec(raw);
+      if (m) {
+        if (!seenIds.has(m[1])) {
+          seenIds.add(m[1]);
+          out.push({ id: m[1] });
+        }
+        continue;
+      }
+      if (!gotoLinks.has(a)) continue;
+      const gotoUrl = toGotoUrl(raw, base);
+      if (gotoUrl && !seenGoto.has(gotoUrl)) {
+        seenGoto.add(gotoUrl);
+        out.push({ gotoUrl });
       }
     }
     return out;
@@ -512,6 +613,10 @@
     const results = new Map();
     const failed = new Map();
     const unavailable = new Set();
+    const gotoUrls = new Map();
+    const resolvedIds = new Map();
+    const keyById = new Map();
+    const seenKeys = new Set();
     let status = 'idle'; // idle | loading | done | gate | rate
     let pumping = false;
     let expanded = false;
@@ -521,7 +626,7 @@
     let limitedUntil = 0;
     let limitTimer = null;
     let tokenRejected = false;
-    const cacheChecked = new Set();
+    const cacheData = new Map();
     const openDomains = new Set();
     const formatTime = opts.formatTime || ((ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     const setTimer = opts.setTimer || ((fn, ms) => setTimeout(fn, ms));
@@ -546,6 +651,40 @@
 
     function noticeUrl(id) {
       return 'https://lumendatabase.org/notices/' + id;
+    }
+
+    // Direct ids are their own key; a /goto link stays a key until its redirect reveals the notice id.
+    function idForKey(key) {
+      if (resolvedIds.has(key)) return resolvedIds.get(key);
+      return /^\d+$/.test(key) ? key : '';
+    }
+
+    function complaintUrl(key) {
+      const id = idForKey(key);
+      if (id) return noticeUrl(id);
+      return gotoUrls.get(key) || '';
+    }
+
+    function dropKey(key) {
+      const at = ids.indexOf(key);
+      if (at !== -1) ids.splice(at, 1);
+      gotoUrls.delete(key);
+      results.delete(key);
+      failed.delete(key);
+      unavailable.delete(key);
+    }
+
+    // One complaint can be linked twice, for example in two notices or as both a direct and a /goto link.
+    function rememberResolved(key, res) {
+      if (!res || typeof res.id !== 'string' || !/^\d+$/.test(res.id)) return true;
+      const existing = keyById.get(res.id);
+      if (existing && existing !== key) {
+        dropKey(key);
+        return false;
+      }
+      keyById.set(res.id, key);
+      resolvedIds.set(key, res.id);
+      return true;
     }
 
     function button(label, onClick) {
@@ -585,12 +724,15 @@
         box.appendChild(el(doc, 'div', { text: status === 'gate' ? (opts.gateMode === 'tab' ? t.gateTab : t.gate) : t.limited(formatTime(limitedUntil)) }));
         if (status === 'gate') {
           box.appendChild(button(t.open, () => {
-            const id = firstPendingId() || ids[0];
-            if (id) opts.openWindow ? opts.openWindow(noticeUrl(id)) : doc.defaultView.open(noticeUrl(id), '_blank', 'noopener,noreferrer');
+            const key = firstPendingId() || ids[0];
+            const href = key ? complaintUrl(key) : '';
+            if (href) opts.openWindow ? opts.openWindow(href) : doc.defaultView.open(href, '_blank', 'noopener,noreferrer');
           }));
         }
         box.appendChild(button(t.retry, retry));
         block.appendChild(box);
+      } else if (failed.size && status === 'done') {
+        block.appendChild(button(t.retry, retry));
       }
 
       const rows = aggregate(ids.map((id) => results.get(id)).filter(Boolean));
@@ -678,24 +820,27 @@
       if (ids.length) {
         const foot = el(doc, 'div', { style: MUTED + 'margin-top:8px;font-size:12px;word-break:break-word;' });
         foot.appendChild(doc.createTextNode(t.complaints + ' '));
-        ids.forEach((id, i) => {
+        ids.forEach((key, i) => {
           if (i) foot.appendChild(doc.createTextNode(', '));
-          const reason = failed.get(id) || (unavailable.has(id) ? t.reasonGone : '');
-          const link = el(doc, 'a', { href: noticeUrl(id), target: '_blank', rel: 'noopener noreferrer', style: 'color:inherit;', text: '#' + id + (reason ? ' \u2715' : '') });
+          const id = idForKey(key);
+          const reason = failed.get(key) || (unavailable.has(key) ? t.reasonGone : '');
+          const link = el(doc, 'a', { href: complaintUrl(key), target: '_blank', rel: 'noopener noreferrer', style: 'color:inherit;', text: (id ? '#' + id : '\u2026') + (reason ? ' \u2715' : '') });
           if (reason) link.setAttribute('title', reason);
+          else if (!id) link.setAttribute('title', complaintUrl(key));
           foot.appendChild(link);
         });
         block.appendChild(foot);
       }
     }
 
-    async function ensureCached(id) {
-      if (cacheChecked.has(id)) return;
-      cacheChecked.add(id);
-      const cached = await readCache(id);
+    async function ensureCached(key) {
+      const id = idForKey(key);
+      if (!id) return;
+      if (!cacheData.has(id)) cacheData.set(id, await readCache(id));
+      const cached = cacheData.get(id);
       if (cached) {
-        results.set(id, cached);
-        if (cached.unavailable) unavailable.add(id);
+        results.set(key, cached);
+        if (cached.unavailable) unavailable.add(key);
       }
     }
 
@@ -721,24 +866,31 @@
       render();
       try {
         // Cached complaints are shown first, regardless of any limit.
-        for (const id of ids) await ensureCached(id);
+        for (const key of [...ids]) await ensureCached(key);
         render();
         let fetchedLive = false;
-        for (const id of ids) {
-          if (results.has(id) || failed.has(id)) continue;
-          await ensureCached(id);
-          if (results.has(id)) {
+        for (const key of [...ids]) {
+          if (results.has(key) || failed.has(key)) continue;
+          await ensureCached(key);
+          if (results.has(key)) {
             render();
             continue;
           }
+          const gotoUrl = gotoUrls.get(key);
+          const resolved = idForKey(key);
+          const requestedGoto = !!gotoUrl && !resolved;
           if (fetchedLive) await sleep(delayMs);
           fetchedLive = true;
           let res;
           try {
-            res = await fetchNotice(id);
+            res = requestedGoto ? await fetchNotice(key, { gotoUrl }) : await fetchNotice(resolved || key);
           } catch (e) {
             const msg = String((e && e.message) || e);
-            fail(id, t.reasonError(msg));
+            fail(key, t.reasonError(msg));
+            render();
+            continue;
+          }
+          if (!rememberResolved(key, res)) {
             render();
             continue;
           }
@@ -760,24 +912,32 @@
             enterLimited(nextHourStart(now()));
             return;
           }
+          const id = idForKey(key);
           if (res.status === 404 || res.status === 410) {
             // Removed or hidden in Lumen: cache it as empty so it never costs request budget again.
             const gone = { works: [], unavailable: true };
-            results.set(id, gone);
-            unavailable.add(id);
-            await writeCache(id, gone);
+            results.set(key, gone);
+            unavailable.add(key);
+            if (id) await writeCache(id, gone);
             render();
             continue;
           }
           if (res.status !== 200) {
             const text = String(res.html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
-            fail(id, 'HTTP ' + res.status, 'HTTP ' + res.status + ' ' + res.url + ' ' + text);
+            fail(key, 'HTTP ' + res.status, 'HTTP ' + res.status + ' ' + res.url + ' ' + text);
+            render();
+            continue;
+          }
+          if (requestedGoto && !res.id) {
+            // A 200 Google consent/error page must stay retryable, not become an empty "loaded" complaint.
+            fail(key, t.reasonError(t.reasonRedirect));
             render();
             continue;
           }
           const parsed = res.json ? parseNoticeJson(res.json) : parseNotice(res.html, DP);
-          results.set(id, parsed);
-          await writeCache(id, parsed);
+          results.set(key, parsed);
+          // A goto-derived empty page may be a Lumen error page, not a real empty notice; do not poison the cache.
+          if (id && !(requestedGoto && !parsed.works.length)) await writeCache(id, parsed);
           render();
         }
         status = 'done';
@@ -797,11 +957,23 @@
       return pump();
     }
 
-    function addIds(found) {
+    function addItems(found) {
       let added = false;
-      for (const id of found) {
-        if (!ids.includes(id)) {
-          ids.push(id);
+      for (const item of found || []) {
+        let key;
+        if (item && item.id) {
+          key = String(item.id);
+          if (keyById.has(key)) continue;
+          keyById.set(key, key);
+        } else if (item && item.gotoUrl) {
+          key = 'goto:' + item.gotoUrl;
+          if (!gotoUrls.has(key)) gotoUrls.set(key, item.gotoUrl);
+        } else {
+          continue;
+        }
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          ids.push(key);
           added = true;
         }
       }
@@ -809,7 +981,8 @@
     }
 
     function scan() {
-      if (addIds(findNoticeIds(doc)) && !pumping && (status === 'idle' || status === 'done')) {
+      const links = findNoticeLinks(doc, loc);
+      if (addItems(links) && !pumping && (status === 'idle' || status === 'done')) {
         pump();
       }
     }
@@ -838,17 +1011,17 @@
       if (giveUp && giveUp.unref) giveUp.unref();
     }
 
-    addIds(findNoticeIds(doc));
+    addItems(findNoticeLinks(doc, loc));
     if (ids.length) await pump();
 
     return {
       retry,
       get status() { return status; },
-      get ids() { return ids.slice(); },
+      get ids() { return ids.map(idForKey).filter(Boolean); }, // resolved numeric ids; unresolved goto keys are not ids
     };
   }
 
-  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, detectGate, parseNotice, aggregate, buildSiteSearchUrl, buildVirusTotalUrl, run, strings, trustStatus, trustSource, matchesList, normalizeDomain, parseDomainList, readSettings, TRUSTED_BASE, TRUST_LEVELS, BLOCK_ID };
+  const api = { budgetCheck, parseNoticeJson, nextHourStart, LIMITS_ANON, LIMITS_TOKEN, findNoticeIds, findNoticeLinks, parseNoticeIdFromUrl, detectGate, parseNotice, aggregate, buildSiteSearchUrl, buildVirusTotalUrl, run, strings, trustStatus, trustSource, matchesList, normalizeDomain, parseDomainList, readSettings, TRUSTED_BASE, TRUST_LEVELS, BLOCK_ID };
   globalThis.GoogleUnlocked = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

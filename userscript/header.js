@@ -9,7 +9,7 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
-// @connect      lumendatabase.org
+// __CONNECTS__
 // @noframes
 // @run-at       document-idle
 // ==/UserScript==

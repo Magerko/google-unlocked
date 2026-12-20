@@ -1,10 +1,17 @@
-const fetchNotice = (id) =>
+const fetchNotice = (id, opts) =>
   new Promise((resolve, reject) => {
+    const gotoUrl = opts && opts.gotoUrl;
+    const url = gotoUrl || 'https://lumendatabase.org/notices/' + id;
     GM_xmlhttpRequest({
       method: 'GET',
-      url: 'https://lumendatabase.org/notices/' + id,
+      url,
       anonymous: false,
-      onload: (r) => resolve({ status: r.status, url: r.finalUrl || 'https://lumendatabase.org/notices/' + id, html: r.responseText }),
+      onload: (r) => {
+        const finalUrl = r.finalUrl || url;
+        const parsed = globalThis.GoogleUnlocked && globalThis.GoogleUnlocked.parseNoticeIdFromUrl;
+        const noticeId = parsed ? parsed(finalUrl) : null;
+        resolve({ status: r.status, url: finalUrl, html: r.responseText, id: noticeId || undefined });
+      },
       onerror: () => reject(new Error('network error')),
       ontimeout: () => reject(new Error('timeout')),
     });

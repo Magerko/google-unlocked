@@ -3,11 +3,12 @@
   const api = globalThis.browser ?? chrome;
 
   // Promise form works in both Chrome MV3 and Firefox.
-  const fetchNotice = async (id) => {
-    const res = await api.runtime.sendMessage({ type: 'fetchNotice', id });
+  const fetchNotice = async (id, opts) => {
+    const message = opts && opts.gotoUrl ? { type: 'fetchNotice', gotoUrl: opts.gotoUrl } : { type: 'fetchNotice', id };
+    const res = await api.runtime.sendMessage(message);
     if (!res || res.error) throw new Error((res && res.error) || 'no response');
     // Core recognises the gate by this URL and stops the queue.
-    if (res.gate) return { status: 403, url: 'https://lumendatabase.org/captcha_gateway', html: '' };
+    if (res.gate) return { status: 403, url: 'https://lumendatabase.org/captcha_gateway', html: '', id: res.id };
     return res;
   };
 
